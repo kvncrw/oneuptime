@@ -13,6 +13,7 @@ import WorkspaceOAuthState, {
 } from "../../../Server/Utils/Workspace/WorkspaceOAuthState";
 import { JSONArray } from "../../../Types/JSON";
 import ObjectID from "../../../Types/ObjectID";
+import { ConnectStartPage } from "../../../Types/Workspace/ConnectCallback";
 
 jest.mock("../../../Server/EnvironmentConfig", () => {
   return {
@@ -91,6 +92,10 @@ function state(flow: WorkspaceOAuthFlow): WorkspaceOAuthStateRecord {
     flow,
     projectId: PROJECT_ID,
     userId: USER_ID,
+    startPage:
+      flow === WorkspaceOAuthFlow.DiscordUserSignIn
+        ? ConnectStartPage.UserSettings
+        : ConnectStartPage.ProjectSettings,
     payload: {
       workspaceProjectId: GUILD_ID,
       bindingSnapshot: "a".repeat(64),
@@ -150,11 +155,12 @@ describe("Discord guild command registration", () => {
       guildId: GUILD_ID,
       commands: COMMANDS,
     });
+    expect(DiscordBindingService.install).toHaveBeenCalledTimes(1);
     expect(
       (DiscordClient.upsertGuildCommands as jest.Mock).mock
         .invocationCallOrder[0],
     ).toBeLessThan(
-      (DiscordBindingService.install as jest.Mock).mock.invocationCallOrder[0],
+      (DiscordBindingService.install as jest.Mock).mock.invocationCallOrder[0]!,
     );
     expect(redirect).toHaveBeenCalledWith(
       expect.stringContaining("?success=true"),

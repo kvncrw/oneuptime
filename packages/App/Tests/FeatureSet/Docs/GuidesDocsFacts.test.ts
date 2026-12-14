@@ -170,6 +170,7 @@ const TEST_PAGE_ACKNOWLEDGED_FROM: Readonly<
   [OnCallPageChannel.Slack]: null,
   [OnCallPageChannel.MicrosoftTeams]: null,
   [OnCallPageChannel.Mattermost]: null,
+  [OnCallPageChannel.Discord]: null,
   [OnCallPageChannel.Webhook]: null,
   [OnCallPageChannel.CustomChannel]: null,
 };
