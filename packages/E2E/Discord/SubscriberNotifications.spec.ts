@@ -166,6 +166,7 @@ test.describe("Discord status page subscribers", () => {
   let statusPageId: string;
   let monitorId: string;
   let subscriberId: string;
+  let manageSubscriptionPath: string;
   let severityId: string;
 
   test.beforeAll(async ({ browser }: { browser: Browser }) => {
@@ -505,8 +506,18 @@ test.describe("Discord status page subscribers", () => {
       description: "the manage-subscription link on the subscriber webhook",
     });
     const link: PostedMessage = deliveries[deliveries.length - 1]!;
-    expect(link.content).toContain("/update-subscription/");
-    expect(link.content).toContain(subscriberId);
+    const links: Array<string> =
+      link.content?.match(/https?:\/\/[^\s<>)]+/g) || [];
+    const manageLink: string | undefined = links.find(
+      (value: string): boolean => {
+        return value.includes("/update-subscription/");
+      },
+    );
+    expect(Boolean(manageLink), "the webhook contains a manage link").toBe(
+      true,
+    );
+    manageSubscriptionPath = new URL(manageLink!).pathname;
+    expect(manageSubscriptionPath.includes(`/${subscriberId}-`)).toBe(true);
 
     await anonymousContext.close();
   });
@@ -524,11 +535,7 @@ test.describe("Discord status page subscribers", () => {
     const anonymousContext: BrowserContext = await browser.newContext();
     const anonPage: Page = await anonymousContext.newPage();
 
-    await anonPage.goto(
-      buildUrl(
-        `/status-page/${statusPageId}/update-subscription/${subscriberId}`,
-      ),
-    );
+    await anonPage.goto(buildUrl(manageSubscriptionPath));
     await anonPage.waitForSelector("#email-form", { timeout: 120000 });
     await anonPage.getByRole("switch", { name: "Unsubscribe" }).click();
     await anonPage.locator("#email-form-submit-button").click();
