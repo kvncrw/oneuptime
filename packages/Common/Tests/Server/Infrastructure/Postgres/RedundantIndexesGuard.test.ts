@@ -86,7 +86,14 @@ interface AllowedIndex {
   reason: string;
 }
 
-const ALLOWED: ReadonlyArray<AllowedIndex> = [];
+const ALLOWED: ReadonlyArray<AllowedIndex> = [
+  {
+    table: "DiscordResourceThread",
+    columns: ["projectId"],
+    reason:
+      "Preserve the existing fork index through the 18.7.0 schema upgrade.",
+  },
+];
 
 function columnsOf(columns: Array<ColumnMetadata>): Array<string> {
   return columns.map((column: ColumnMetadata): string => {

@@ -20,7 +20,7 @@ import ModelAPI from "Common/UI/Utils/ModelAPI/ModelAPI";
 import Navigation from "Common/UI/Utils/Navigation";
 import ProjectUtil from "Common/UI/Utils/Project";
 import UserUtil from "Common/UI/Utils/User";
-import PermissionUtil from "Common/UI/Utils/Permission";
+import PermissionGate from "Common/UI/Utils/PermissionGate";
 import Permission from "Common/Types/Permission";
 import { APP_API_URL } from "Common/UI/Config";
 import URL from "Common/Types/API/URL";
@@ -57,16 +57,12 @@ const DiscordIntegration: FunctionComponent<ComponentProps> = (
   const [channels, setChannels] = useState<Array<DropdownOption>>([]);
   const [channelId, setChannelId] = useState<string>("");
   const [saved, setSaved] = useState<boolean>(false);
-  const permissions: Array<Permission> = PermissionUtil.getAllPermissions();
-  const canDisconnect: boolean =
-    UserUtil.isMasterAdmin() ||
-    permissions.some((permission: Permission): boolean => {
-      return [Permission.ProjectOwner, Permission.ProjectAdmin].includes(
-        permission,
-      );
-    });
+  const canDisconnect: boolean = PermissionGate.holdsAnyOf([
+    Permission.ProjectOwner,
+    Permission.ProjectAdmin,
+  ]);
   const canManage: boolean =
-    canDisconnect || permissions.includes(Permission.ProjectMember);
+    canDisconnect || PermissionGate.holdsAnyOf([Permission.ProjectMember]);
 
   const get: (path: string) => Promise<JSONObject> = async (
     path: string,
@@ -130,6 +126,7 @@ const DiscordIntegration: FunctionComponent<ComponentProps> = (
               return {
                 value: String(channel["id"]),
                 label: String(channel["name"]),
+                isUserContent: true,
               };
             },
           ),

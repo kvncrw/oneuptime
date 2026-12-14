@@ -54,10 +54,12 @@ export default class DiscordResourceThreadAPI {
           const threadId: unknown = req.body?.threadId;
           const recreate: unknown = req.body?.recreate;
           if (threadId !== undefined && typeof threadId !== "string") {
-            throw new BadDataException("threadId must be a string.");
+            throw new BadDataException(
+              "The Discord thread ID must be a string.",
+            );
           }
           if (recreate !== undefined && recreate !== true) {
-            throw new BadDataException("recreate must be true when present.");
+            throw new BadDataException("Set recreate to true or leave it out.");
           }
           if (threadId && recreate) {
             throw new BadDataException(

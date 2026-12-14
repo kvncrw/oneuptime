@@ -77,10 +77,10 @@ function stripComments(code: string): string {
 
 // The PageMap keys of every page that is about one chat workspace.
 const PRODUCT_WORKSPACE_PAGE: RegExp =
-  /_WORKSPACE_CONNECTION_(SLACK|MICROSOFT_TEAMS|MATTERMOST|MATRIX)$/;
+  /_WORKSPACE_CONNECTION_(SLACK|MICROSOFT_TEAMS|MATTERMOST|MATRIX|DISCORD)$/;
 const PRODUCT_CONNECT_PAGE: RegExp = /_WORKSPACE_CONNECTIONS$/;
 const SETTINGS_WORKSPACE_PAGE: RegExp =
-  /_(SLACK|MICROSOFT_TEAMS|MATTERMOST|MATRIX)_INTEGRATION$/;
+  /_(SLACK|MICROSOFT_TEAMS|MATTERMOST|MATRIX|DISCORD)_INTEGRATION$/;
 
 const WORKSPACE_PAGE_KEYS: Array<string> = Object.keys(PageMap).filter(
   (key: string): boolean => {
@@ -94,7 +94,7 @@ const WORKSPACE_PAGE_KEYS: Array<string> = Object.keys(PageMap).filter(
 
 const READS_CONNECTION_ROW: RegExp = /modelType:\s*WorkspaceProjectAuthToken\b/;
 const PRODUCT_WORKSPACE_PAGE_FILE: RegExp =
-  /Pages\/[^/]+\/WorkspaceConnection(Slack|MicrosoftTeams|Mattermost|Matrix)\.tsx$/;
+  /Pages\/[^/]+\/WorkspaceConnection(Slack|MicrosoftTeams|Mattermost|Matrix|Discord)\.tsx$/;
 
 const HOOK_CALL: RegExp = /useWorkspaceSideMenuSection\(\{[\s\S]*?\}\)/g;
 
@@ -125,6 +125,7 @@ describe("1. menus list only the connected workspaces", () => {
         "INCIDENTS_WORKSPACE_CONNECTION_MATTERMOST",
         "SETTINGS_MATTERMOST_INTEGRATION",
         "INCIDENTS_WORKSPACE_CONNECTION_MATRIX",
+        "INCIDENTS_WORKSPACE_CONNECTION_DISCORD",
         "SETTINGS_MATRIX_INTEGRATION",
       ]),
     );
@@ -192,6 +193,7 @@ describe("1. menus list only the connected workspaces", () => {
         "ALERTS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS",
         "ALERTS_WORKSPACE_CONNECTION_MATTERMOST",
         "ALERTS_WORKSPACE_CONNECTION_MATRIX",
+        "ALERTS_WORKSPACE_CONNECTION_DISCORD",
         "ALERTS_WORKSPACE_CONNECTIONS",
       ],
       "Pages/Incidents/SideMenu.tsx": [
@@ -199,6 +201,7 @@ describe("1. menus list only the connected workspaces", () => {
         "INCIDENTS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS",
         "INCIDENTS_WORKSPACE_CONNECTION_MATTERMOST",
         "INCIDENTS_WORKSPACE_CONNECTION_MATRIX",
+        "INCIDENTS_WORKSPACE_CONNECTION_DISCORD",
         "INCIDENTS_WORKSPACE_CONNECTIONS",
       ],
       "Pages/Monitor/SideMenu.tsx": [
@@ -206,6 +209,7 @@ describe("1. menus list only the connected workspaces", () => {
         "MONITORS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS",
         "MONITORS_WORKSPACE_CONNECTION_MATTERMOST",
         "MONITORS_WORKSPACE_CONNECTION_MATRIX",
+        "MONITORS_WORKSPACE_CONNECTION_DISCORD",
         "MONITORS_WORKSPACE_CONNECTIONS",
       ],
       "Pages/OnCallDuty/SideMenu.tsx": [
@@ -213,6 +217,7 @@ describe("1. menus list only the connected workspaces", () => {
         "ON_CALL_DUTY_WORKSPACE_CONNECTION_MICROSOFT_TEAMS",
         "ON_CALL_DUTY_WORKSPACE_CONNECTION_MATTERMOST",
         "ON_CALL_DUTY_WORKSPACE_CONNECTION_MATRIX",
+        "ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD",
         "ON_CALL_DUTY_WORKSPACE_CONNECTIONS",
       ],
       "Pages/ScheduledMaintenanceEvents/SideMenu.tsx": [
@@ -220,6 +225,7 @@ describe("1. menus list only the connected workspaces", () => {
         "SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS",
         "SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_MATTERMOST",
         "SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_MATRIX",
+        "SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_DISCORD",
         "SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTIONS",
       ],
       "Pages/SecurityEvents/SideMenu.tsx": [
@@ -243,6 +249,7 @@ describe("1. menus list only the connected workspaces", () => {
         "USER_SETTINGS_MICROSOFT_TEAMS_INTEGRATION",
         "USER_SETTINGS_MATTERMOST_INTEGRATION",
         "USER_SETTINGS_MATRIX_INTEGRATION",
+        "USER_SETTINGS_DISCORD_INTEGRATION",
       ],
     };
 
@@ -287,6 +294,8 @@ const READS_CONNECTION_ROWS: Readonly<Record<string, string>> = {
     "the Mattermost connect page: shows the server, the team and the bot, and deletes the row to disconnect",
   "Components/Matrix/MatrixIntegration.tsx":
     "the Matrix connect page: shows the homeserver and bot user, and deletes the row to disconnect",
+  "Components/Discord/DiscordIntegration.tsx":
+    "the Discord connect page: shows the server and parent channel and deletes the row to disconnect",
   "Components/UserSettings/SetupChecklist/useSetupChecklist.ts":
     "the setup checklist probes the project and the person's own account link together, with its own unknown state",
   "Components/GuidedSetup/MemberOnboarding/MemberOnboardingApi.ts":
@@ -323,23 +332,19 @@ describe("2. whether a workspace is connected is asked in one place", () => {
     ).toEqual([]);
   });
 
-  test("the product Slack, Microsoft Teams and Mattermost pages all go through the gate", () => {
+  test("the product workspace pages all go through the gate", () => {
     const pages: Array<string> = SOURCES.filter((file: string): boolean => {
       return PRODUCT_WORKSPACE_PAGE_FILE.test(relative(file));
     });
 
-    // Slack, Microsoft Teams, Mattermost and Matrix for each of the seven products.
-    expect(pages).toHaveLength(28);
+    // Four providers for seven products, with Discord in five of them.
+    expect(pages).toHaveLength(33);
 
     for (const file of pages) {
       const code: string = fs.readFileSync(file, "utf8");
-      const workspaceType: string = file.endsWith("Slack.tsx")
-        ? "Slack"
-        : file.endsWith("Mattermost.tsx")
-          ? "Mattermost"
-          : file.endsWith("Matrix.tsx")
-            ? "Matrix"
-            : "MicrosoftTeams";
+      const workspaceType: string = relative(file).match(
+        PRODUCT_WORKSPACE_PAGE_FILE,
+      )![1]!;
 
       expect({
         page: relative(file),

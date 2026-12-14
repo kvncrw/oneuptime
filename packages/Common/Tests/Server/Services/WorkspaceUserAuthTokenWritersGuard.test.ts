@@ -26,6 +26,8 @@ import { ColumnAccessControl } from "../../../Types/BaseDatabase/AccessControl";
  *     Teams sign-in callback - each writing for the member and project of the
  *     state it spent (record.userId, record.projectId), never for ids the
  *     request carries;
+ *   - the Discord callback verifies the signed-in Discord account and its
+ *     guild membership, then links it in DiscordBindingService's transaction;
  *   - besides, only the writes listed in WRITES_THAT_CHANGE_NO_LINK touch
  *     the table, each through the one call listed, and none changes which
  *     member a chat account is: the encryption of the stored tokens in place;
@@ -69,6 +71,9 @@ const SIGN_IN_CALLBACKS: Record<string, number> = {
   // The callback of the link the bot sends a member's Matrix account.
   "packages/Common/Server/API/MatrixAPI.ts": 1,
 };
+
+const DISCORD_CALLBACK: string = "packages/Common/Server/API/DiscordAPI.ts";
+const DISCORD_LINK: RegExp = /\bDiscordBindingService\s*\.\s*link\s*\(/g;
 
 const REFRESH_CALL: RegExp =
   /\bWorkspaceUserAuthTokenService\s*\.\s*refreshAuthToken\s*\(/g;
@@ -364,6 +369,30 @@ describe("only a sign-in connects a chat account to a member", () => {
     );
 
     expect(placesOf(built)).toEqual([]);
+  });
+
+  test("only the Discord OAuth callback links a verified Discord account", () => {
+    const calls: Array<Occurrence> = findAll(DISCORD_LINK);
+    expect(calls.map((call: Occurrence): string => call.file)).toEqual([
+      DISCORD_CALLBACK,
+    ]);
+    expect(calls[0]!.argumentsText).toContain("state:bindingState,identity,");
+    const callback: string = fs.readFileSync(
+      path.join(REPOSITORY_DIR, DISCORD_CALLBACK),
+      "utf8",
+    );
+    const link: number = callback.indexOf("await DiscordBindingService.link(");
+
+    for (const step of [
+      "WorkspaceOAuthState.consume(",
+      "await DiscordOAuth.exchange(",
+      "await DiscordOAuth.identify(",
+      "await DiscordOAuth.assertUserMembership(",
+    ]) {
+      const position: number = callback.indexOf(step);
+      expect(position).toBeGreaterThanOrEqual(0);
+      expect(position).toBeLessThan(link);
+    }
   });
 
   test("no SQL inserts into or updates the link table", () => {

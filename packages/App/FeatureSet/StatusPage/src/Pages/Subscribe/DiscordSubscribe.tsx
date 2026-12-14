@@ -133,7 +133,7 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
   }, [props.allowSubscribersToChooseResources]);
 
   if (!id) {
-    throw new BadDataException("Status Page ID is required");
+    throw new BadDataException("Status Page ID is required.");
   }
 
   StatusPageUtil.checkIfUserHasLoggedIn();

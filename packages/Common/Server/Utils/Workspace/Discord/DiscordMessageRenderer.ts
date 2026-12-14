@@ -138,7 +138,7 @@ export default class DiscordMessageRenderer {
         }
         default:
           throw new BadDataException(
-            `Unsupported Discord message block: ${block._type}`,
+            `Discord cannot render a message block of type ${block._type}.`,
           );
       }
     }

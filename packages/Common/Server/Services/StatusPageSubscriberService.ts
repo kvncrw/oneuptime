@@ -997,7 +997,7 @@ export class Service extends ProjectReferencesService<Model> {
         );
       }
 
-      throw new BadDataException("Status Page not found");
+      throw new BadDataException("This status page could not be found.");
     }
 
     data.data.projectId = statuspage.projectId;
@@ -4911,7 +4911,7 @@ Stay informed about service availability! 🚀`.toString();
      * the server POSTs to the URL.
      */
     if (!DiscordWebhook.isValidUrl(data.webhookUrl)) {
-      throw new BadDataException("Invalid Discord webhook URL");
+      throw new BadDataException("Enter a valid Discord incoming webhook URL.");
     }
 
     // Get status page info
@@ -4929,7 +4929,7 @@ Stay informed about service availability! 🚀`.toString();
     });
 
     if (!statusPage) {
-      throw new BadDataException("Status page not found");
+      throw new BadDataException("This status page could not be found.");
     }
 
     // Create test notification message

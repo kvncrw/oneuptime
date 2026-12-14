@@ -186,7 +186,6 @@ const Discord: () => JSX.Element = (): ReactElement => {
             },
             title: "Discord Account",
             type: FieldType.Text,
-            noValueMessage: "-",
           },
           {
             field: {
@@ -204,6 +203,7 @@ const Discord: () => JSX.Element = (): ReactElement => {
         <ConfirmModal
           title={`Could not add Discord`}
           description={addError}
+          titleSaysWhatFailed={true}
           submitButtonText={"Open Discord Integration Settings"}
           closeButtonText={"Close"}
           onClose={() => {
@@ -224,6 +224,7 @@ const Discord: () => JSX.Element = (): ReactElement => {
         <ConfirmModal
           title="Test message not sent"
           description={testResult}
+          titleSaysWhatFailed={true}
           submitButtonText={"Close"}
           isLoading={isTestLoading}
           onSubmit={() => {

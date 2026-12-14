@@ -48,10 +48,12 @@ describe("the method columns", () => {
     ).toContain("customNotificationChannelId");
   });
 
-  test("there are eleven", () => {
-    expect(
-      UserNotificationRuleAdminService.getNotificationMethodIdColumns(),
-    ).toHaveLength(11);
+  test("Discord is one of the twelve method columns", () => {
+    const columns: Array<string> =
+      UserNotificationRuleAdminService.getNotificationMethodIdColumns();
+
+    expect(columns).toHaveLength(12);
+    expect(columns).toContain("userDiscordId");
   });
 });
 

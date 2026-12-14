@@ -40,7 +40,9 @@ export default class UserDiscordAPI extends BaseAPI<
             return Response.sendErrorResponse(
               req,
               res,
-              new BadDataException("Invalid item ID"),
+              new BadDataException(
+                "The Discord notification method ID is invalid.",
+              ),
             );
           }
 
@@ -61,7 +63,9 @@ export default class UserDiscordAPI extends BaseAPI<
             return Response.sendErrorResponse(
               req,
               res,
-              new BadDataException("Item not found"),
+              new BadDataException(
+                "This Discord notification method could not be found.",
+              ),
             );
           }
 
@@ -72,7 +76,7 @@ export default class UserDiscordAPI extends BaseAPI<
             return Response.sendErrorResponse(
               req,
               res,
-              new BadDataException("Invalid user ID"),
+              new BadDataException("The user ID is invalid."),
             );
           }
 

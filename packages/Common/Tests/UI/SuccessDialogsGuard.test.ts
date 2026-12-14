@@ -147,6 +147,8 @@ const NOTICES: Record<string, NoticeEntry> = {
   "packages/App/FeatureSet/Dashboard/src/Components/NotificationMethods/CustomChannels.tsx":
     { count: 1, why: WHY.testRun },
   // Test message not sent: a sent one is a toast.
+  "packages/App/FeatureSet/Dashboard/src/Components/NotificationMethods/Discord.tsx":
+    { count: 1, why: WHY.error },
   "packages/App/FeatureSet/Dashboard/src/Components/NotificationMethods/Mattermost.tsx":
     { count: 1, why: WHY.error },
   "packages/App/FeatureSet/Dashboard/src/Components/NotificationMethods/MicrosoftTeams.tsx":

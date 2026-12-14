@@ -260,19 +260,27 @@ export class Service extends DatabaseService<Model> {
     createBy: CreateBy<Model>,
   ): Promise<OnCreate<Model>> {
     if (!createBy.props.isRoot && createBy.data.isVerified) {
-      throw new BadDataException("isVerified cannot be set to true");
+      throw new BadDataException(
+        "Connect your Discord account to verify this notification method.",
+      );
     }
 
     if (!createBy.props.isRoot && createBy.data.discordUserId) {
-      throw new BadDataException("discordUserId cannot be set directly");
+      throw new BadDataException(
+        "The Discord user ID comes from your connected account.",
+      );
     }
 
     if (!createBy.props.isRoot && createBy.data.discordUserName) {
-      throw new BadDataException("discordUserName cannot be set directly");
+      throw new BadDataException(
+        "The Discord username comes from your connected account.",
+      );
     }
 
     if (!createBy.data.projectId || !createBy.data.userId) {
-      throw new BadDataException("projectId and userId are required");
+      throw new BadDataException(
+        "Choose a project and a user for this Discord notification method.",
+      );
     }
 
     const projectId: ObjectID = new ObjectID(

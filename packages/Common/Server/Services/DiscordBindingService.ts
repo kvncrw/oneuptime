@@ -1,9 +1,11 @@
 import { createHash } from "crypto";
-import { EntityManager, IsNull } from "typeorm";
+import { EntityManager, IsNull, Repository } from "typeorm";
 import DatabaseService from "./DatabaseService";
 import ProjectToken from "../../Models/DatabaseModels/WorkspaceProjectAuthToken";
-import UserToken from "../../Models/DatabaseModels/WorkspaceUserAuthToken";
-import UserTokenService from "./WorkspaceUserAuthTokenService";
+import WorkspaceUserAuthToken, {
+  DiscordMiscData,
+} from "../../Models/DatabaseModels/WorkspaceUserAuthToken";
+import WorkspaceUserAuthTokenService from "./WorkspaceUserAuthTokenService";
 import UserDiscordService from "./UserDiscordService";
 import ObjectID from "../../Types/ObjectID";
 import WorkspaceType from "../../Types/Workspace/WorkspaceType";
@@ -42,7 +44,7 @@ export interface DiscordBindingSnapshot {
 
 interface BindingRows {
   project: ProjectToken | null;
-  user: UserToken | null;
+  user: WorkspaceUserAuthToken | null;
 }
 
 class Service extends DatabaseService<ProjectToken> {
@@ -78,8 +80,8 @@ class Service extends DatabaseService<ProjectToken> {
         where: { projectId, workspaceType: WorkspaceType.Discord },
         withDeleted: true,
       });
-    const users: Array<UserToken> = userId
-      ? await manager.getRepository(UserToken).find({
+    const users: Array<WorkspaceUserAuthToken> = userId
+      ? await manager.getRepository(WorkspaceUserAuthToken).find({
           where: { projectId, userId, workspaceType: WorkspaceType.Discord },
           withDeleted: true,
         })
@@ -93,8 +95,10 @@ class Service extends DatabaseService<ProjectToken> {
   }
 
   private fingerprint(rows: BindingRows): string {
-    const version: (row: ProjectToken | UserToken | null) => unknown = (
-      row: ProjectToken | UserToken | null,
+    const version: (
+      row: ProjectToken | WorkspaceUserAuthToken | null,
+    ) => unknown = (
+      row: ProjectToken | WorkspaceUserAuthToken | null,
     ): unknown => {
       return row
         ? [row._id, row.version, row.deletedAt?.toISOString() || null]
@@ -248,8 +252,8 @@ class Service extends DatabaseService<ProjectToken> {
           );
         }
         const discordUserId: string = String(data.identity["id"]);
-        const duplicate: UserToken | null = await manager
-          .getRepository(UserToken)
+        const duplicate: WorkspaceUserAuthToken | null = await manager
+          .getRepository(WorkspaceUserAuthToken)
           .findOne({
             where: {
               projectId: data.state.projectId,
@@ -275,39 +279,45 @@ class Service extends DatabaseService<ProjectToken> {
             userId: data.state.userId,
           });
         }
-        const values: Partial<UserToken> = {
-          projectId: data.state.projectId,
-          userId: data.state.userId,
-          workspaceType: WorkspaceType.Discord,
-          workspaceUserId: discordUserId,
-          // A verified identity has no reusable user credential. Delivery uses the deployment bot.
-          authToken: "discord-verified-identity",
-          deletedAt: null as unknown as Date,
-          miscData: {
-            userId: discordUserId,
-            username: String(data.identity["username"] || ""),
-            displayName: String(
-              data.identity["global_name"] ||
-                data.identity["username"] ||
-                "Discord user",
-            ),
-          },
+        // A verified identity has no reusable user credential. Delivery uses the deployment bot.
+        const authToken: string = "discord-verified-identity";
+        const miscData: DiscordMiscData = {
+          userId: discordUserId,
+          username: String(data.identity["username"] || ""),
+          displayName: String(
+            data.identity["global_name"] ||
+              data.identity["username"] ||
+              "Discord user",
+          ),
         };
+        const links: Repository<WorkspaceUserAuthToken> = manager.getRepository(
+          WorkspaceUserAuthToken,
+        );
         if (rows.user) {
-          await manager.query(
-            `UPDATE "WorkspaceUserAuthToken" SET "authToken" = $1, "workspaceUserId" = $2,
-             "miscData" = $3, "deletedAt" = NULL, "updatedAt" = now(), "version" = "version" + 1 WHERE "_id" = $4`,
-            [
-              values.authToken,
-              discordUserId,
-              JSON.stringify(values.miscData),
-              rows.user._id,
-            ],
+          await links.update(
+            {
+              _id: rows.user._id!,
+              projectId: data.state.projectId,
+              workspaceType: WorkspaceType.Discord,
+            },
+            {
+              authToken,
+              workspaceUserId: discordUserId,
+              miscData,
+              deletedAt: () => "NULL",
+            },
           );
         } else {
-          await manager
-            .getRepository(UserToken)
-            .save(manager.getRepository(UserToken).create(values));
+          await links.save(
+            links.create({
+              projectId: data.state.projectId,
+              userId: data.state.userId,
+              workspaceType: WorkspaceType.Discord,
+              workspaceUserId: discordUserId,
+              authToken,
+              miscData,
+            }),
+          );
         }
       },
     );
@@ -368,19 +378,20 @@ class Service extends DatabaseService<ProjectToken> {
     if (!project || project.deletedAt || !project.projectId) {
       return null;
     }
-    const user: UserToken | null = await UserTokenService.findOneBy({
-      query: {
-        projectId: project.projectId,
-        workspaceType: WorkspaceType.Discord,
-        workspaceUserId: data.discordUserId,
-      },
-      select: {
-        userId: true,
-      },
-      props: {
-        isRoot: true,
-      },
-    });
+    const user: WorkspaceUserAuthToken | null =
+      await WorkspaceUserAuthTokenService.findOneBy({
+        query: {
+          projectId: project.projectId,
+          workspaceType: WorkspaceType.Discord,
+          workspaceUserId: data.discordUserId,
+        },
+        select: {
+          userId: true,
+        },
+        props: {
+          isRoot: true,
+        },
+      });
     if (!user || user.deletedAt || !user.userId) {
       return null;
     }
@@ -401,10 +412,9 @@ class Service extends DatabaseService<ProjectToken> {
     return await this.locked(
       data.projectId,
       async (manager: EntityManager): Promise<number> => {
-        const model: typeof ProjectToken | typeof UserToken = data.user
-          ? UserToken
-          : ProjectToken;
-        const row: ProjectToken | UserToken | null = await manager
+        const model: typeof ProjectToken | typeof WorkspaceUserAuthToken =
+          data.user ? WorkspaceUserAuthToken : ProjectToken;
+        const row: ProjectToken | WorkspaceUserAuthToken | null = await manager
           .getRepository(model)
           .findOne({
             where: {
@@ -429,12 +439,12 @@ class Service extends DatabaseService<ProjectToken> {
             ? {
                 scope: "user",
                 projectId: data.projectId,
-                userId: (row as UserToken).userId!,
+                userId: (row as WorkspaceUserAuthToken).userId!,
               }
             : { scope: "project", projectId: data.projectId },
         );
         if (!data.user) {
-          await manager.getRepository(UserToken).update(
+          await manager.getRepository(WorkspaceUserAuthToken).update(
             {
               projectId: data.projectId,
               workspaceType: WorkspaceType.Discord,

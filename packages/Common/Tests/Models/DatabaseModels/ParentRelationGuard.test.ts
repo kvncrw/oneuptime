@@ -119,6 +119,9 @@ describe("records with no labels of their own", () => {
        * label scope PermissionScopeNarrowing offers for those permissions.
        */
       DataSecurityComplianceSetting: ["resourceId"],
+      // Internal routing state. The installation is a Discord binding and
+      // resourceType selects the alert, incident, monitor or maintenance event.
+      DiscordResourceThread: ["installationId", "resourceId"],
       /*
        * The row of a credential kept only as a hash of the previous
        * ENCRYPTION_SECRET, not hashed again yet (credentialId), which table

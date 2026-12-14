@@ -6,6 +6,11 @@ import {
   test,
 } from "@playwright/test";
 import { createHash, sign } from "node:crypto";
+import {
+  LARGEST_LIMIT,
+  SeededRandom,
+  seededRandom,
+} from "Common/Tests/Helpers/SeededRandom";
 import { readFileSync } from "node:fs";
 import identities from "./Fixture/identities.json";
 
@@ -49,13 +54,7 @@ function digest(value: string): string {
 }
 
 function makeVectors(seed: number): Array<Vector> {
-  let state: number = seed;
-  const next: () => number = (): number => {
-    state ^= state << 13;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    return state >>> 0;
-  };
+  const random: SeededRandom = seededRandom(seed);
   const ping: string = JSON.stringify({
     type: 1,
     application_id: identities.applicationId,
@@ -89,7 +88,7 @@ function makeVectors(seed: number): Array<Vector> {
     const original: string = JSON.stringify({
       type: 1,
       application_id: identities.applicationId,
-      nonce: next().toString(16),
+      nonce: random(LARGEST_LIMIT).toString(16),
     });
     add({
       name: `raw-byte-tamper-${index}`,
@@ -102,7 +101,7 @@ function makeVectors(seed: number): Array<Vector> {
       name: `signature-bit-change-${index}`,
       body: original,
       signature: "changed",
-      signaturePosition: next() % 128,
+      signaturePosition: random(128),
       expected: [401],
     });
   }
@@ -232,7 +231,7 @@ function makeVectors(seed: number): Array<Vector> {
     states.push(
       Array.from({ length: 43 }, (): string => {
         return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"[
-          next() % 64
+          random(64)
         ]!;
       }).join(""),
     );

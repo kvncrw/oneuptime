@@ -47,6 +47,7 @@ interface Relation {
  */
 const RELATIONS_NAMED_AS_THEIR_OWN_KEY: ReadonlyArray<string> = [
   "UserCall.user",
+  "UserDiscord.user",
   "UserEmail.user",
   "UserIncomingCallNumber.user",
   "UserMattermost.user",

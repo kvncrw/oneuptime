@@ -215,9 +215,18 @@ describe("UserDiscordService", () => {
     });
 
     test.each([
-      [{ isVerified: true }, "isVerified cannot be set to true"],
-      [{ discordUserId: "199999999999999999" }, "discordUserId cannot be set"],
-      [{ discordUserName: "someone else" }, "discordUserName cannot be set"],
+      [
+        { isVerified: true },
+        "Connect your Discord account to verify this notification method.",
+      ],
+      [
+        { discordUserId: "199999999999999999" },
+        "The Discord user ID comes from your connected account.",
+      ],
+      [
+        { discordUserName: "someone else" },
+        "The Discord username comes from your connected account.",
+      ],
     ])(
       "a non-root caller supplying %o is refused",
       async (forged: Partial<UserDiscord>, message: string) => {
@@ -275,7 +284,9 @@ describe("UserDiscordService", () => {
           data: { userId: USER_ID } as UserDiscord,
           props: { isRoot: false },
         }),
-      ).rejects.toThrow("projectId and userId are required");
+      ).rejects.toThrow(
+        "Choose a project and a user for this Discord notification method.",
+      );
       expect(countBy).not.toHaveBeenCalled();
     });
   });
