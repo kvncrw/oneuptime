@@ -77,7 +77,7 @@ export function getOnCallDutyBreadcrumbs(
     ),
     ...BuildBreadcrumbLinksByTitles(
       PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD,
-      ["Project", "On-Call Duty", "Discord"],
+      ["Project", "On-Call", "Discord"],
     ),
     ...BuildBreadcrumbLinksByTitles(PageMap.ON_CALL_DUTY_SCHEDULES, [
       "Project",

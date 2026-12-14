@@ -11,6 +11,7 @@ import UserNotificationRuleService, {
 } from "../../../Server/Services/UserNotificationRuleService";
 import UserOnCallLogService from "../../../Server/Services/UserOnCallLogService";
 import UserOnCallLogTimelineService from "../../../Server/Services/UserOnCallLogTimelineService";
+import UserDiscordService from "../../../Server/Services/UserDiscordService";
 import UserMattermostService from "../../../Server/Services/UserMattermostService";
 import UserMicrosoftTeamsService from "../../../Server/Services/UserMicrosoftTeamsService";
 import UserPushService from "../../../Server/Services/UserPushService";
@@ -220,6 +221,12 @@ const CHANNELS: Array<ChannelFixture> = [
     relationColumn: "userMattermost",
     label: "Mattermost",
     service: UserMattermostService as unknown as MethodServiceLike,
+  },
+  {
+    idColumn: "userDiscordId",
+    relationColumn: "userDiscord",
+    label: "Discord",
+    service: UserDiscordService as unknown as MethodServiceLike,
   },
   {
     idColumn: "userPushId",
@@ -915,7 +922,7 @@ describe("Administrative notification rule edit guards", () => {
       });
 
       // If the derivation itself ever breaks, fail rather than pass vacuously.
-      expect(columnsOnModel).toHaveLength(10);
+      expect(columnsOnModel).toHaveLength(11);
 
       /*
        * The one method column that belongs to nobody - a custom channel, the
@@ -1838,7 +1845,7 @@ describe("Administrative notification rule edit guards", () => {
           }),
         ),
       ).rejects.toThrow(
-        "Call, SMS, WhatsApp, Telegram, Slack, Microsoft Teams, Mattermost, Webhook, Custom Channel, Email, or Push notification is required",
+        "Call, SMS, WhatsApp, Telegram, Slack, Microsoft Teams, Mattermost, Discord, Webhook, Custom Channel, Email, or Push notification is required",
       );
     });
 
@@ -2092,7 +2099,7 @@ describe("Administrative notification rule edit guards", () => {
           updatePayload({ patch: { userEmailId: null } }),
         ),
       ).rejects.toThrow(
-        "Call, SMS, WhatsApp, Telegram, Slack, Microsoft Teams, Mattermost, Webhook, Custom Channel, Email, or Push notification is required",
+        "Call, SMS, WhatsApp, Telegram, Slack, Microsoft Teams, Mattermost, Discord, Webhook, Custom Channel, Email, or Push notification is required",
       );
     });
 
@@ -2198,7 +2205,7 @@ describe("Administrative notification rule edit guards", () => {
           updatePayload({ patch: { userDiscordId: null } }),
         ),
       ).rejects.toThrow(
-        "Call, SMS, WhatsApp, Telegram, Slack, Microsoft Teams, Discord, Webhook, Email, or Push notification is required",
+        "Call, SMS, WhatsApp, Telegram, Slack, Microsoft Teams, Mattermost, Discord, Webhook, Custom Channel, Email, or Push notification is required",
       );
     });
 

@@ -54,6 +54,7 @@ export const NOTIFICATION_SETTING_CHANNEL_COLUMNS: ReadonlyArray<NotificationCha
     "alertBySlack",
     "alertByMicrosoftTeams",
     "alertByMattermost",
+    "alertByDiscord",
     "alertByWebhook",
     "alertByCustomChannel",
   ];
@@ -256,6 +257,7 @@ const useNotificationSettingRows: (data: {
           alertBySlack: true,
           alertByMicrosoftTeams: true,
           alertByMattermost: true,
+          alertByDiscord: true,
           alertByWebhook: true,
           alertByCustomChannel: true,
           minimumSecurityCasePriorityId: true,

@@ -152,6 +152,12 @@ export const SETTING_CHANNELS: Array<SettingChannel> = [
     label: "Mattermost",
     workspaceType: WorkspaceType.Mattermost,
   },
+  {
+    column: "alertByDiscord",
+    methodType: "Discord",
+    label: "Discord",
+    workspaceType: WorkspaceType.Discord,
+  },
   { column: "alertByWebhook", methodType: "Webhook", label: "Webhook" },
 ];
 
@@ -542,6 +548,7 @@ const loadNotificationSettingRows: LoadNotificationSettingRowsFunction =
           alertBySlack: true,
           alertByMicrosoftTeams: true,
           alertByMattermost: true,
+          alertByDiscord: true,
           alertByWebhook: true,
         },
         sort: {},

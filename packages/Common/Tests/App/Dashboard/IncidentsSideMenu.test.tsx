@@ -84,6 +84,7 @@ describe("Incidents side menu", () => {
     ConnectedWorkspaces.setConnected(PROJECT_ID, [
       WorkspaceType.Slack,
       WorkspaceType.MicrosoftTeams,
+      WorkspaceType.Discord,
     ]);
   });
 

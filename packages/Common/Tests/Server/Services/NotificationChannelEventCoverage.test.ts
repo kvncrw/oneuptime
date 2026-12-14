@@ -163,6 +163,8 @@ const TEAMS_USER_ID: string = "aad-object-0123";
 const TEAMS_USER_NAME: string = "Alice Example";
 const MATTERMOST_USER_ID: string = "abcdefghijklmnopqrstuvwxyz";
 const MATTERMOST_USER_NAME: string = "alice";
+const DISCORD_USER_ID: string = "123456789012345678";
+const DISCORD_USER_NAME: string = "alice";
 const WORKSPACE_BLOCKS: Array<Record<string, unknown>> = [
   { _type: "WorkspacePayloadMarkdown", text: "**workspace body**" },
 ];
@@ -600,6 +602,42 @@ const CHANNEL_SPECS: Record<string, ChannelSpec> = {
     senderOptionsArgIndex: 0,
     workspaceType: WorkspaceType.Mattermost,
     timelineMethodIdField: "userMattermostId",
+    /* Shared with Slack - see the note on that spec. */
+    generatorPrefix: "generateWorkspaceMessageBlocksFor",
+    generatorTimelineIdArgIndex: 1,
+  },
+  Discord: {
+    channel: "Discord",
+    verifiedMethod: (): Record<string, unknown> => {
+      return {
+        userDiscord: {
+          id: METHOD_ID,
+          discordUserId: DISCORD_USER_ID,
+          discordUserName: DISCORD_USER_NAME,
+          isVerified: true,
+        },
+      };
+    },
+    unverifiedMethod: (): Record<string, unknown> => {
+      return {
+        userDiscord: {
+          id: METHOD_ID,
+          discordUserId: DISCORD_USER_ID,
+          discordUserName: DISCORD_USER_NAME,
+          isVerified: false,
+        },
+      };
+    },
+    sendingMessage: "Sending Discord message.",
+    unverifiedMessage:
+      "Discord message not sent because the Discord account is not verified.",
+    unverifiedReason: "not verified",
+    sender: (): jest.SpyInstance => {
+      return spies.workspace;
+    },
+    senderOptionsArgIndex: 0,
+    workspaceType: WorkspaceType.Discord,
+    timelineMethodIdField: "userDiscordId",
     /* Shared with Slack - see the note on that spec. */
     generatorPrefix: "generateWorkspaceMessageBlocksFor",
     generatorTimelineIdArgIndex: 1,
@@ -1375,7 +1413,7 @@ describe("UserNotificationRuleService channel x event coverage", () => {
       expect(FULL_MATRIX).toHaveLength(
         CHANNEL_NAMES.length * EVENT_NAMES.length,
       );
-      expect(FULL_MATRIX).toHaveLength(50);
+      expect(FULL_MATRIX).toHaveLength(55);
     });
   });
 
@@ -1765,7 +1803,7 @@ describe("UserNotificationRuleService channel x event coverage", () => {
     );
 
     test.each<[string, string]>(
-      buildMatrix(["Slack", "Microsoft Teams", "Mattermost"]),
+      buildMatrix(["Slack", "Microsoft Teams", "Mattermost", "Discord"]),
     )(
       "%s links the incident episode it is paging about (%s is ignored unless it is the incident episode)",
       async (channelName: string, eventName: string): Promise<void> => {
@@ -2138,6 +2176,7 @@ describe("UserNotificationRuleService channel x event coverage", () => {
       "Slack",
       "Microsoft Teams",
       "Mattermost",
+      "Discord",
       "Push",
     ];
 
@@ -2150,6 +2189,7 @@ describe("UserNotificationRuleService channel x event coverage", () => {
       Slack: "Error sending Slack message.",
       "Microsoft Teams": "Error sending Microsoft Teams message.",
       Mattermost: "Error sending Mattermost message.",
+      Discord: "Error sending Discord message.",
       Webhook: "Error sending webhook.",
       Call: "Error making call.",
       Push: "Error sending push notification.",
@@ -2287,7 +2327,7 @@ describe("UserNotificationRuleService channel x event coverage", () => {
         CHANNEL_NAMES.filter((channelName: string) => {
           return channelSpec(channelName).sender() === spies.workspace;
         }),
-      ).toEqual(["Slack", "Microsoft Teams", "Mattermost"]);
+      ).toEqual(["Slack", "Microsoft Teams", "Mattermost", "Discord"]);
       expect(Object.keys(FALLBACK_STATUS_MESSAGES)).toEqual(CHANNEL_NAMES);
     });
 
@@ -2460,6 +2500,7 @@ describe("UserNotificationRuleService channel x event coverage", () => {
       "Slack",
       "Microsoft Teams",
       "Mattermost",
+      "Discord",
       "Push",
     ];
 

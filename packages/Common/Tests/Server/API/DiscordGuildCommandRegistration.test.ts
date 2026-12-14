@@ -91,8 +91,10 @@ function state(flow: WorkspaceOAuthFlow): WorkspaceOAuthStateRecord {
     flow,
     projectId: PROJECT_ID,
     userId: USER_ID,
-    workspaceProjectId: GUILD_ID,
-    bindingSnapshot: "a".repeat(64),
+    payload: {
+      workspaceProjectId: GUILD_ID,
+      bindingSnapshot: "a".repeat(64),
+    },
   };
 }
 

@@ -148,15 +148,6 @@ const DashboardSideMenu: FunctionComponent<ComponentProps> = (
           },
           icon: IconProp.Settings,
         },
-        {
-          link: {
-            title: "Discord",
-            to: RouteUtil.populateRouteParams(
-              RouteMap[PageMap.ALERTS_WORKSPACE_CONNECTION_DISCORD] as Route,
-            ),
-          },
-          icon: IconProp.Hashtag,
-        },
       ],
     },
     ...(workspaceSection ? [workspaceSection] : []),

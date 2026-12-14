@@ -1,7 +1,5 @@
-import API from "../../../../../Utils/API";
 import ComponentCode, { RunOptions, RunReturnType } from "../../ComponentCode";
 import { getChatMessageNotSent } from "../OtherSystemSaidNothing";
-import { executeWithStepRetry } from "../RetryHelper";
 import IncomingWebhookUtils, {
   DISCORD_WEBHOOK_DOMAINS,
 } from "../IncomingWebhookUtils";
@@ -17,10 +15,6 @@ import ComponentMetadata, {
 import ComponentID from "../../../../../Types/Workflow/ComponentID";
 import DiscordComponents from "../../../../../Types/Workflow/Components/Discord";
 import DiscordWebhook from "../../../../Utils/Workspace/Discord/DiscordWebhook";
-import {
-  fitTextToLength,
-  MAX_DISCORD_MESSAGE_LENGTH,
-} from "../../../../../Utils/MessageFit";
 import CaptureSpan from "../../../../Utils/Telemetry/CaptureSpan";
 
 export default class SendMessageToChannel extends ComponentCode {
@@ -86,35 +80,9 @@ export default class SendMessageToChannel extends ComponentCode {
 
     try {
       // https://discord.com/developers/docs/resources/webhook#execute-webhook
-      apiResult = await executeWithStepRetry({
-        args,
-        options,
-        operationName: "Discord webhook request",
-        execute: async (): Promise<
-          HTTPResponse<JSONObject> | HTTPErrorResponse
-        > => {
-          return await API.post({
-            url: args["webhook-url"] as URL,
-            data: {
-              /*
-               * Discord refuses a message of more than 2,000 characters, and
-               * the step fails: a longer one is cut to fit, with a note.
-               */
-              allowed_mentions: { parse: [] },
-              content: fitTextToLength(
-                args["text"]?.toString() || "",
-                MAX_DISCORD_MESSAGE_LENGTH,
-              ),
-            },
-            /*
-             * The host is pinned above; following a redirect would hand the
-             * destination back to whoever controls that host.
-             */
-            options: {
-              doNotFollowRedirects: true,
-            },
-          });
-        },
+      apiResult = await DiscordWebhook.send({
+        url: args["webhook-url"] as URL,
+        text: String(args["text"]),
       });
 
       if (apiResult instanceof HTTPErrorResponse) {

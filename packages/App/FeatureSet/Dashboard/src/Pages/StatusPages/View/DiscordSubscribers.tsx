@@ -8,7 +8,6 @@ import IconProp from "Common/Types/Icon/IconProp";
 import ObjectID from "Common/Types/ObjectID";
 import Alert, { AlertType } from "Common/UI/Components/Alerts/Alert";
 import { ButtonStyleType } from "Common/UI/Components/Button/Button";
-import { CardButtonSchema } from "Common/UI/Components/Card/Card";
 import { CategoryCheckboxOptionsAndCategories } from "Common/UI/Components/CategoryCheckbox/Index";
 import CSVFileUpload, {
   CSVColumn,
@@ -407,19 +406,18 @@ const StatusPageDiscordSubscribers: FunctionComponent<PageComponentProps> = (
             refreshToggle={refreshToggle}
             cardProps={{
               title: "Discord Subscribers",
-              description:
-                "Here are the list of Discord channels that have subscribed to the status page.",
               buttons: [
                 {
                   title: "Add in Bulk",
+                  icon: IconProp.Add,
                   buttonStyle: ButtonStyleType.OUTLINE,
                   onClick: () => {
                     setShowBulkAddModal(true);
                   },
-                } as CardButtonSchema,
+                },
               ],
             }}
-            noItemsMessage={"No Discord subscribers found."}
+            noItemsMessage={"No Discord subscribers yet."}
             formSteps={[
               {
                 title: "Subscriber Info",

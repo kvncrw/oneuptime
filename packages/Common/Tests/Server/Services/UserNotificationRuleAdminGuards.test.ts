@@ -11,6 +11,7 @@ import UserNotificationRuleService, {
 } from "../../../Server/Services/UserNotificationRuleService";
 import UserOnCallLogService from "../../../Server/Services/UserOnCallLogService";
 import UserOnCallLogTimelineService from "../../../Server/Services/UserOnCallLogTimelineService";
+import UserDiscordService from "../../../Server/Services/UserDiscordService";
 import UserMattermostService from "../../../Server/Services/UserMattermostService";
 import UserMicrosoftTeamsService from "../../../Server/Services/UserMicrosoftTeamsService";
 import UserPushService from "../../../Server/Services/UserPushService";
@@ -196,6 +197,13 @@ const CHANNELS: Array<ChannelFixture> = [
     label: "Mattermost",
     service: UserMattermostService as unknown as ChannelFixture["service"],
     relationProperty: "userMattermost",
+  },
+  {
+    idColumn: "userDiscordId",
+    relationColumn: "userDiscord",
+    label: "Discord",
+    service: UserDiscordService as unknown as ChannelFixture["service"],
+    relationProperty: "userDiscord",
   },
   {
     idColumn: "userPushId",

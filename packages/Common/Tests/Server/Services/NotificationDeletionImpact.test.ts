@@ -287,6 +287,10 @@ function rule(data: {
     model.userMattermostId = data.userMattermostId;
   }
 
+  if (data.userDiscordId) {
+    model.userDiscordId = data.userDiscordId;
+  }
+
   if (data.userWebhookId) {
     model.userWebhookId = data.userWebhookId;
   }

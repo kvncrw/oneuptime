@@ -5,6 +5,7 @@ import UserNotificationRuleService, {
 import UserOnCallLogService from "../../../Server/Services/UserOnCallLogService";
 import UserOnCallLogTimelineService from "../../../Server/Services/UserOnCallLogTimelineService";
 import ProjectCallSMSConfigService from "../../../Server/Services/ProjectCallSMSConfigService";
+import DiscordResourceThreadService from "../../../Server/Services/DiscordResourceThreadService";
 import IncidentService from "../../../Server/Services/IncidentService";
 import AlertService from "../../../Server/Services/AlertService";
 import AlertEpisodeService from "../../../Server/Services/AlertEpisodeService";
@@ -691,6 +692,12 @@ describe("UserNotificationRuleService.executeNotificationRuleItem", () => {
         userMicrosoftTeams: {
           microsoftTeamsUserId: true,
           microsoftTeamsUserName: true,
+          isVerified: true,
+          userId: true,
+        },
+        userDiscord: {
+          discordUserId: true,
+          discordUserName: true,
           isVerified: true,
           userId: true,
         },
@@ -1620,6 +1627,9 @@ describe("UserNotificationRuleService.runWorkspaceRulesForOnCallNotification", (
       .mockResolvedValue(undefined as never);
 
     // The record has a channel unless a test says otherwise.
+    jest
+      .spyOn(DiscordResourceThreadService, "channelsForResource")
+      .mockResolvedValue([]);
     incidentChannels = jest
       .spyOn(IncidentService, "getWorkspaceChannelForIncident")
       .mockResolvedValue([{ id: "C0INC", name: "incident-1" }] as never);

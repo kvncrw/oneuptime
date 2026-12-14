@@ -6,7 +6,10 @@ import PageMap from "../../Utils/PageMap";
 import RouteMap, { RouteUtil } from "../../Utils/RouteMap";
 import StatusPageUtil from "../../Utils/StatusPage";
 import SubscribeSideMenu from "./SideMenu";
-import { SubscribePageProps } from "./SubscribePageUtils";
+import {
+  SubscribePageProps,
+  getSubscribePreferenceFields,
+} from "./SubscribePageUtils";
 import Route from "Common/Types/API/Route";
 import Tabs from "Common/UI/Components/Tabs/Tabs";
 import URL from "Common/Types/API/URL";
@@ -22,7 +25,6 @@ import ModelForm, {
 } from "Common/UI/Components/Forms/ModelForm";
 import FormFieldSchemaType from "Common/UI/Components/Forms/Types/FormFieldSchemaType";
 import { FormSkeleton } from "../../Components/Skeleton/PageSkeletons";
-import LocalStorage from "Common/UI/Utils/LocalStorage";
 import StatusPageSubscriber from "Common/Models/DatabaseModels/StatusPageSubscriber";
 import React, {
   FunctionComponent,
@@ -33,7 +35,6 @@ import React, {
 import { useTranslation } from "react-i18next";
 import { GetReactElementFunction } from "Common/UI/Types/FunctionTypes";
 import SubscriberUtil from "Common/UI/Utils/StatusPage";
-import FormValues from "Common/UI/Components/Forms/Types/FormValues";
 
 export type ComponentProps = SubscribePageProps;
 
@@ -60,7 +61,7 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
     Boolean(props.allowSubscribersToChooseResources),
   );
 
-  const id: ObjectID = LocalStorage.getItem("statusPageId") as ObjectID;
+  const id: ObjectID = StatusPageUtil.getStatusPageId() as ObjectID;
 
   const [
     categoryCheckboxOptionsAndCategories,
@@ -132,61 +133,20 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
       required: true,
       placeholder: t("subscribe.discord.webhookUrlPlaceholder"),
     },
+    ...getSubscribePreferenceFields({
+      allowSubscribersToChooseResources: Boolean(
+        props.allowSubscribersToChooseResources,
+      ),
+      allowSubscribersToChooseEventTypes: Boolean(
+        props.allowSubscribersToChooseEventTypes,
+      ),
+      translate: (key: string): string => {
+        return t(key);
+      },
+      resourceOptions: categoryCheckboxOptionsAndCategories,
+      eventTypeOptions: SubscriberUtil.getDropdownPropsBasedOnEventTypes(),
+    }),
   ];
-
-  if (props.allowSubscribersToChooseResources) {
-    fields.push({
-      field: {
-        isSubscribedToAllResources: true,
-      },
-      title: t("subscribe.resources.all"),
-      description: t("subscribe.resources.allDescription"),
-      fieldType: FormFieldSchemaType.Checkbox,
-      required: false,
-      defaultValue: true,
-    });
-
-    fields.push({
-      field: {
-        statusPageResources: true,
-      },
-      title: t("subscribe.resources.select"),
-      description: t("subscribe.resources.selectDescription"),
-      fieldType: FormFieldSchemaType.CategoryCheckbox,
-      required: false,
-      categoryCheckboxProps: categoryCheckboxOptionsAndCategories,
-      showIf: (model: FormValues<StatusPageSubscriber>) => {
-        return !model || !model.isSubscribedToAllResources;
-      },
-    });
-  }
-
-  if (props.allowSubscribersToChooseEventTypes) {
-    fields.push({
-      field: {
-        isSubscribedToAllEventTypes: true,
-      },
-      title: t("subscribe.eventTypes.all"),
-      description: t("subscribe.eventTypes.allDescription"),
-      fieldType: FormFieldSchemaType.Checkbox,
-      required: false,
-      defaultValue: true,
-    });
-
-    fields.push({
-      field: {
-        statusPageEventTypes: true,
-      },
-      title: t("subscribe.eventTypes.select"),
-      description: t("subscribe.eventTypes.selectDescription"),
-      fieldType: FormFieldSchemaType.MultiSelectDropdown,
-      required: false,
-      dropdownOptions: SubscriberUtil.getDropdownPropsBasedOnEventTypes(),
-      showIf: (model: FormValues<StatusPageSubscriber>) => {
-        return !model || !model.isSubscribedToAllEventTypes;
-      },
-    });
-  }
 
   const getNewSubscriptionContentElement: GetReactElementFunction =
     (): ReactElement => {
@@ -204,13 +164,6 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
           formType={FormType.Create}
           submitButtonText={t("subscribe.submit")}
           onBeforeCreate={async (item: StatusPageSubscriber) => {
-            const id: ObjectID = LocalStorage.getItem(
-              "statusPageId",
-            ) as ObjectID;
-            if (!id) {
-              throw new BadDataException("Status Page ID is required");
-            }
-
             item.statusPageId = id;
             return item;
           }}
@@ -249,13 +202,6 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
           formType={FormType.Create}
           submitButtonText={t("subscribe.sendManagementLink")}
           onBeforeCreate={async (item: StatusPageSubscriber) => {
-            const id: ObjectID = LocalStorage.getItem(
-              "statusPageId",
-            ) as ObjectID;
-            if (!id) {
-              throw new BadDataException("Status Page ID is required");
-            }
-
             item.statusPageId = id;
             return item;
           }}

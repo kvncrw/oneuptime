@@ -26,6 +26,7 @@ import Project from "../../../Models/DatabaseModels/Project";
 import User from "../../../Models/DatabaseModels/User";
 import UserCall from "../../../Models/DatabaseModels/UserCall";
 import UserEmail from "../../../Models/DatabaseModels/UserEmail";
+import UserDiscord from "../../../Models/DatabaseModels/UserDiscord";
 import UserMattermost from "../../../Models/DatabaseModels/UserMattermost";
 import UserMicrosoftTeams from "../../../Models/DatabaseModels/UserMicrosoftTeams";
 import UserPush from "../../../Models/DatabaseModels/UserPush";
@@ -483,7 +484,7 @@ describe("listing", () => {
         userId: targetUserId,
       });
 
-    expect(methods).toHaveLength(8);
+    expect(methods).toHaveLength(9);
 
     /*
      * The real maskIdentifier, not a stub, so these are the exact shapes an

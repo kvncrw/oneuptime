@@ -303,7 +303,7 @@ export default class CiWatchActions {
       props: scope.props,
     });
 
-    const reply: string = `Muted **${loaded.workflow.workflowName || "workflow"}** for ${duration} h (until ${mutedUntil.toISOString()}). State keeps updating; nothing posts until then.`;
+    const reply: string = `Muted **${loaded.workflow.workflowName || "workflow"}** for ${duration}\u00a0h (until ${mutedUntil.toISOString()}). State keeps updating; nothing posts until then.`;
 
     await CiWatchActions.say(scope, loaded, reply);
 

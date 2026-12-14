@@ -776,6 +776,12 @@ describe("UserNotificationRuleService - the deliverNotificationForRule extractio
           isVerified: true,
           userId: true,
         },
+        userDiscord: {
+          discordUserId: true,
+          discordUserName: true,
+          isVerified: true,
+          userId: true,
+        },
         userMattermost: {
           mattermostUserId: true,
           mattermostUserName: true,

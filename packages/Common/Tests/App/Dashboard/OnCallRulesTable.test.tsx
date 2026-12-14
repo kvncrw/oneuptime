@@ -1136,7 +1136,7 @@ describe("OnCallRulesTable", () => {
       getQueriedUserIds().filter((userId: string | undefined) => {
         return userId === CURRENT_USER_ID_STRING;
       }),
-    ).toHaveLength(10);
+    ).toHaveLength(11);
 
     expect(getMethodOptions(capturedTables[0]!)).toEqual([
       {

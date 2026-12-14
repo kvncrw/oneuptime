@@ -1,7 +1,10 @@
 import RunCron from "../../Utils/Cron";
+import CronRunReport from "../../Utils/CronRunReport";
+import type JobDeadline from "Common/Server/Utils/JobDeadline";
 import { EVERY_TEN_MINUTE } from "Common/Utils/CronTime";
 import OneUptimeDate from "Common/Types/Date";
 import Semaphore, {
+  SemaphoreLockTimeoutError,
   SemaphoreMutex,
 } from "Common/Server/Infrastructure/Semaphore";
 import CiWatchIntake, {
@@ -40,8 +43,11 @@ RunCron(
       SWEEP_TIMEOUT_MINUTES,
     ),
   },
-  async () => {
-    let mutex: SemaphoreMutex | null = null;
+  async (
+    _deadline?: JobDeadline,
+    report: CronRunReport = new CronRunReport(),
+  ): Promise<void> => {
+    let mutex: SemaphoreMutex;
 
     try {
       mutex = await Semaphore.lock({
@@ -51,10 +57,11 @@ RunCron(
         acquireAttemptsLimit: 1,
       });
     } catch (err) {
-      logger.debug(
-        `${JOB_NAME} - Could not acquire the sweep lock; a sweep is already in flight (or Redis is unavailable). Skipping this tick: ${err}`,
-      );
-      return;
+      if (err instanceof SemaphoreLockTimeoutError) {
+        logger.debug(`${JOB_NAME} - A sweep is already in flight.`);
+        return;
+      }
+      throw err;
     }
 
     try {
@@ -62,6 +69,11 @@ RunCron(
         await CiWatchIntake.reconcileAll();
 
       for (const summary of summaries) {
+        report.partial({
+          failed: summary.failedRepositories,
+          done: summary.repositories - summary.failedRepositories,
+          what: "repositories",
+        });
         logger.debug(
           `${JOB_NAME} - project ${summary.projectId.toString()}: ${summary.repositories} repositories (${summary.failedRepositories} failed), ${summary.runsProcessed} runs, ${summary.alerts} alerts${summary.monitorFailure ? ", monitor failure posted" : ""}.`,
         );
@@ -72,6 +84,7 @@ RunCron(
       } catch (err) {
         // A release failure only means the lock expires on its own timeout.
         logger.error(`${JOB_NAME} - Error releasing the sweep lock: ${err}`);
+        report.failed(err);
       }
     }
   },

@@ -1443,6 +1443,7 @@ const CORE_FILES_DECIDED_WHOLE: Record<string, WholeFileDecision> =
       "How to reach a person - their notification methods, rules and paging ladder - which incidents, alerts and on-call all use: of no one product.",
       {
         "packages/Common/Server/API/UserCallAPI.ts": 1,
+        "packages/Common/Server/API/UserDiscordAPI.ts": 1,
         "packages/Common/Server/API/UserEmailAPI.ts": 1,
         "packages/Common/Server/API/UserIncomingCallNumberAPI.ts": 1,
         "packages/Common/Server/API/UserMattermostAPI.ts": 1,
@@ -1644,6 +1645,8 @@ const CORE_FILES_DECIDED_WHOLE: Record<string, WholeFileDecision> =
         "packages/Common/Server/API/SlackAPI.ts": 7,
         "packages/Common/Server/API/MicrosoftTeamsAPI.ts": 5,
         "packages/Common/Server/API/MattermostAPI.ts": 7,
+        "packages/Common/Server/API/DiscordAPI.ts": 2,
+        "packages/Common/Server/API/DiscordResourceThreadAPI.ts": 1,
         "packages/Common/Server/API/MatrixAPI.ts": 5,
         "packages/Common/Server/API/WorkspaceAskToConnectAPI.ts": 1,
         "packages/Common/Server/API/WorkspaceNotificationRuleAPI.ts": 1,
@@ -1651,6 +1654,10 @@ const CORE_FILES_DECIDED_WHOLE: Record<string, WholeFileDecision> =
         "packages/Common/Server/API/VideoCallConnectionAPI.ts": 1,
         "packages/Common/Server/API/VideoCallOAuthAPI.ts": 1,
       },
+    ),
+    ...decided(
+      "The CI Watch reconcile request checks that CI Watch is enabled for its project before it starts the sweep.",
+      { "packages/Common/Server/API/CiWatchAPI.ts": 1 },
     ),
     ...decided(
       "An AI agent's or a Runner's own, with its key: it reports on the work OneUptime handed it. OneUptime AI starts no work on a record of a product switched off, nor hands a code fix out while Code is (AIRunService), and no runbook starts from inside OneUptime while Runbooks is (RunbookStarter). A database server's agent takes the Data Observability reads its own server is due and reports what it read, as a probe does (ProbeIngest/DataObservability.ts): the server's infrastructure reading, never a person's write.",

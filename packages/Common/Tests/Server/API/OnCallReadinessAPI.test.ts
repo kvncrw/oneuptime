@@ -23,6 +23,7 @@ import ProjectService from "../../../Server/Services/ProjectService";
 import TeamMemberService from "../../../Server/Services/TeamMemberService";
 import UserCallService from "../../../Server/Services/UserCallService";
 import UserEmailService from "../../../Server/Services/UserEmailService";
+import UserDiscordService from "../../../Server/Services/UserDiscordService";
 import UserMattermostService from "../../../Server/Services/UserMattermostService";
 import UserMicrosoftTeamsService from "../../../Server/Services/UserMicrosoftTeamsService";
 import UserNotificationRuleService from "../../../Server/Services/UserNotificationRuleService";
@@ -452,6 +453,9 @@ beforeEach(() => {
     .mockResolvedValue([] as never);
   userMattermostFindBy = jest
     .spyOn(UserMattermostService, "findBy")
+    .mockResolvedValue([] as never);
+  userDiscordFindBy = jest
+    .spyOn(UserDiscordService, "findBy")
     .mockResolvedValue([] as never);
   userWebhookFindBy = jest
     .spyOn(UserWebhookService, "findBy")

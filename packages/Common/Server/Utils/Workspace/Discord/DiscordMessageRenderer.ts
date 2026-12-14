@@ -1,4 +1,5 @@
 import BadDataException from "../../../../Types/Exception/BadDataException";
+import { mdText } from "../../../../Utils/Markdown/FeedMarkdown";
 import { JSONObject } from "../../../../Types/JSON";
 import {
   WorkspaceMessageBlock,
@@ -67,7 +68,9 @@ export default class DiscordMessageRenderer {
     for (const block of data.messageBlocks) {
       switch (block._type) {
         case "WorkspacePayloadHeader":
-          addText(`## ${(block as WorkspacePayloadHeader).text}`);
+          addText(
+            mdText`## ${(block as WorkspacePayloadHeader).text}`.toString(),
+          );
           break;
         case "WorkspacePayloadMarkdown":
           addText((block as WorkspacePayloadMarkdown).text);

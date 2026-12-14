@@ -4941,7 +4941,7 @@ You have successfully configured Discord notifications for this status page.
 
 You will receive real-time notifications for:
 - Incidents
-- Scheduled Maintenance Events
+- Maintenance Events
 - Status Updates
 - Announcements
 

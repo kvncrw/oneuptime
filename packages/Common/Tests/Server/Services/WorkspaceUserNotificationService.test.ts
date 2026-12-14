@@ -769,7 +769,7 @@ describe("WorkspaceUserNotificationService.sendDirectMessageToUser", () => {
       await expect(
         WorkspaceUserNotificationService.sendDirectMessageToUser({
           projectId: PROJECT_ID,
-          workspaceType: "Mattermost" as unknown as WorkspaceType,
+          workspaceType: "UnsupportedWorkspace" as unknown as WorkspaceType,
           workspaceUserId: "someone",
           messageBlocks: markdownBlocks(),
         }),
