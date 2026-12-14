@@ -1088,7 +1088,6 @@ test("same thread name in two projects never cross-delivers", async (): Promise<
     title: "HOM-42 twin",
     project: other,
   });
-  await waitForThreadPosts(2);
   /*
    * The fixture sees the thread create before the ownership row leaves
    * "creating", so a one-shot read here can return threadId null and a
