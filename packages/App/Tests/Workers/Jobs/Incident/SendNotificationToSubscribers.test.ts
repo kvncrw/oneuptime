@@ -730,7 +730,7 @@ beforeEach(() => {
   mock(
     MicrosoftTeamsUtil.sendMessageToChannelViaIncomingWebhook,
   ).mockResolvedValue(undefined as never);
-  mock(DiscordWebhook.sendOrThrow).mockResolvedValue(undefined);
+  jest.mocked(DiscordWebhook.sendOrThrow).mockResolvedValue(undefined);
   mock(
     StatusPageSubscriberWebhookUtil.sendWebhookNotification,
   ).mockResolvedValue(undefined as never);
