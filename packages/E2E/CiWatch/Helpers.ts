@@ -1008,8 +1008,8 @@ export async function linkDiscordUser(
 
 /*
  * Binds the project to the fixture's GitHub App installation THE WAY THE
- * PRODUCT DOES: /api/github/auth/install redirects the browser to
- * github.com (the fixture), which bounces back to /api/github/auth/callback
+ * PRODUCT DOES: /api/github/install-url supplies the GitHub installation
+ * URL. The fixture sends the browser back to /api/github/auth/callback
  * with installation_id + code; the app trades the code, checks the user
  * controls the installation, writes Project.gitHubAppInstallationId and
  * imports the installation's repositories as CodeRepository rows.
@@ -1018,7 +1018,15 @@ export async function connectGitHub(
   page: Page,
   projectId: string,
 ): Promise<string> {
-  await page.goto(`${app}/api/github/auth/install?projectId=${projectId}`);
+  const response: APIResponse = await page.request.get(
+    `${app}/api/github/install-url`,
+    { headers: headers(projectId) },
+  );
+  expect(response.status(), "GET /api/github/install-url").toBe(200);
+  const result: { installUrl: string } = (await response.json()) as {
+    installUrl: string;
+  };
+  await page.goto(result.installUrl);
   let repository: JSONish | undefined;
   await expect
     .poll(

@@ -304,7 +304,9 @@ class Service extends DatabaseService<ProjectToken> {
               authToken,
               workspaceUserId: discordUserId,
               miscData,
-              deletedAt: () => "NULL",
+              deletedAt: () => {
+                return "NULL";
+              },
             },
           );
         } else {

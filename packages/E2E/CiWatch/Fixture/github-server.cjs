@@ -246,12 +246,40 @@ const server = https.createServer(
       if (kind === "none" || kind === "unknown")
         return send(res, 401, { message: "Requires authentication" });
 
+      if (req.method === "GET" && pathname === "/app" && kind === "app-jwt") {
+        return send(res, 200, { slug: ids.appName });
+      }
+
+      if (req.method === "GET" && pathname === "/user" && kind === "user") {
+        return send(res, 200, { id: 8100001, login: "ci-fixture-admin" });
+      }
+
       if (req.method === "GET" && pathname === "/user/installations") {
         if (kind !== "user")
           return send(res, 403, { message: "User token required" });
         return send(res, 200, {
           total_count: 1,
-          installations: [{ id: Number(state.installationId) }],
+          installations: [
+            {
+              id: Number(state.installationId),
+              account: { id: 8100002, login: ids.owner, type: "Organization" },
+            },
+          ],
+        });
+      }
+
+      if (
+        req.method === "GET" &&
+        pathname === `/user/installations/${state.installationId}/repositories`
+      ) {
+        if (kind !== "user")
+          return send(res, 403, { message: "User token required" });
+        return send(res, 200, {
+          total_count: state.repositories.length,
+          repositories: state.repositories.map((repo) => ({
+            ...repoRecord(repo),
+            permissions: { admin: true },
+          })),
         });
       }
 

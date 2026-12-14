@@ -373,9 +373,11 @@ describe("only a sign-in connects a chat account to a member", () => {
 
   test("only the Discord OAuth callback links a verified Discord account", () => {
     const calls: Array<Occurrence> = findAll(DISCORD_LINK);
-    expect(calls.map((call: Occurrence): string => call.file)).toEqual([
-      DISCORD_CALLBACK,
-    ]);
+    expect(
+      calls.map((call: Occurrence): string => {
+        return call.file;
+      }),
+    ).toEqual([DISCORD_CALLBACK]);
     expect(calls[0]!.argumentsText).toContain("state:bindingState,identity,");
     const callback: string = fs.readFileSync(
       path.join(REPOSITORY_DIR, DISCORD_CALLBACK),

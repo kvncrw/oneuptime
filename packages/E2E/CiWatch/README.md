@@ -12,11 +12,11 @@ The suite runs the real app, browser, API routes, PostgreSQL and Redis. Three
 external services are replaced by disposable fixtures on the isolated Docker
 network the Discord suite already uses:
 
-| Host the app calls | Fixture | Programmable through |
-|---|---|---|
-| `https://discord.com` | `../Discord/Fixture/server.cjs` | `/__fixture/scenario`, `/__fixture/state` |
-| `https://api.github.com`, `https://github.com` | `Fixture/github-server.cjs` | `/__fixture/program`, `/__fixture/reset`, `/__fixture/state` |
-| `http://llm-fixture:8089/v1` (OpenAI-compatible) | `Fixture/llm-server.cjs` | `/__fixture/program`, `/__fixture/reset`, `/__fixture/state` |
+| Host the app calls                               | Fixture                         | Programmable through                                         |
+| ------------------------------------------------ | ------------------------------- | ------------------------------------------------------------ |
+| `https://discord.com`                            | `../Discord/Fixture/server.cjs` | `/__fixture/scenario`, `/__fixture/state`                    |
+| `https://api.github.com`, `https://github.com`   | `Fixture/github-server.cjs`     | `/__fixture/program`, `/__fixture/reset`, `/__fixture/state` |
+| `http://llm-fixture:8089/v1` (OpenAI-compatible) | `Fixture/llm-server.cjs`        | `/__fixture/program`, `/__fixture/reset`, `/__fixture/state` |
 
 Both HTTPS fixtures share the Discord fixture's disposable CA and server
 certificate; `prepare-certificates.sh` adds `api.github.com`, `github.com` and
@@ -80,7 +80,7 @@ npx tsc --noEmit -p packages/E2E
 Every spec provisions its own owner and project (`Helpers.provisionProject`):
 register, connect the Discord server and link the user (the Discord suite's
 OAuth flows against the fixture), install the GitHub App the way the product
-does (`GET /api/github/auth/install` redirects the browser to the `github.com`
+does (`GET /api/github/install-url` returns the installation URL on the `github.com`
 fixture, which returns to `/api/github/auth/callback` with `installation_id`
 and `code`; the app verifies the code, writes `Project.gitHubAppInstallationId`
 and imports `ci-e2e/watched` and `ci-e2e/watched-two` as `CodeRepository`
@@ -106,15 +106,15 @@ outbound request count on the fixtures.
 
 ## Failure mode map
 
-| FM | Spec |
-|---|---|
-| 1 to 5 | `Intake.spec.ts` |
-| 6 to 9 (plus flaky and mute rows) | `Decision.spec.ts` |
-| 10, 11 | `Reconcile.spec.ts` |
-| 12, 13, 22 | `Analysis.spec.ts` |
-| 14, 21 | `Delivery.spec.ts` |
-| 15 to 18 | `Actions.spec.ts` |
-| 19, 20 | `Astra.spec.ts` |
+| FM                                | Spec                |
+| --------------------------------- | ------------------- |
+| 1 to 5                            | `Intake.spec.ts`    |
+| 6 to 9 (plus flaky and mute rows) | `Decision.spec.ts`  |
+| 10, 11                            | `Reconcile.spec.ts` |
+| 12, 13, 22                        | `Analysis.spec.ts`  |
+| 14, 21                            | `Delivery.spec.ts`  |
+| 15 to 18                          | `Actions.spec.ts`   |
+| 19, 20                            | `Astra.spec.ts`     |
 
 ## Contract points the server must meet
 
