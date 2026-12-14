@@ -103,11 +103,11 @@ export function getWorkspaceAppsTab(
               startPage={ConnectStartPage.UserSettings}
             />
             <UserMattermost />
-            <UserDiscord />
           </div>
         ) : (
           <></>
         )}
+        {offered.includes(WorkspaceType.Discord) ? <UserDiscord /> : null}
       </div>
     ),
   };

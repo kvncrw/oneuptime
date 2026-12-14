@@ -307,31 +307,10 @@ test.describe("Discord status page subscribers", () => {
       ),
     );
 
-    /*
-     * The Discord card is a CardModelDetail titled "Discord Subscribers".
-     * Card action buttons carry data-testid="card-button" and identical
-     * titles ("Edit Status Page"), so anchor on the card that contains the
-     * Discord heading, then click its card-button. Edit opens a modal with
-     * the enableDiscordSubscribers toggle.
-     */
-    const discordHeading: Locator = page.getByRole("heading", {
-      name: "Discord Subscribers",
-      exact: true,
-    });
-    const discordCard: Locator = discordHeading.locator(
-      'xpath=ancestor::div[.//*[@data-testid="card-button"]][1]',
-    );
-    await discordCard.getByTestId("card-button").first().click();
-    /*
-     * The modal is portaled as a top-level dialog; [data-testid="modal"]
-     * does not wrap it. Scope to the dialog role.
-     */
-    const modal: Locator = page.getByRole("dialog").last();
-    await modal.waitFor({ timeout: 60000 });
-    await modal
-      .getByRole("switch", { name: /Enable Discord Subscribers/ })
+    await page
+      .getByTestId("status-page-subscriber-channels")
+      .getByTestId("subscription-switch-enableDiscordSubscribers")
       .click();
-    await modal.getByRole("button", { name: "Save Changes" }).click();
 
     await pollUntil<boolean>({
       page,

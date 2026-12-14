@@ -100,6 +100,12 @@ jest.mock(
   },
 );
 jest.mock(
+  "../../../../App/FeatureSet/Dashboard/src/Components/NotificationMethods/Discord",
+  () => {
+    return { __esModule: true, default: stub("discord-methods") };
+  },
+);
+jest.mock(
   "../../../../App/FeatureSet/Dashboard/src/Components/NotificationMethods/Mattermost",
   () => {
     return { __esModule: true, default: stub("mattermost-methods") };
@@ -226,7 +232,12 @@ describe("the Workspace Apps tab", () => {
     [
       [WorkspaceType.Mattermost],
       ["mattermost-methods"],
-      ["slack-methods", "teams-methods"],
+      ["slack-methods", "teams-methods", "discord-methods"],
+    ],
+    [
+      [WorkspaceType.Discord],
+      ["discord-methods"],
+      ["slack-methods", "teams-methods", "mattermost-methods"],
     ],
     [
       [WorkspaceType.Slack, WorkspaceType.MicrosoftTeams],
