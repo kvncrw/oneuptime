@@ -578,7 +578,9 @@ test("the settings UI adds a Discord method and sends a test DM", async (): Prom
   await expect(
     card.getByText("Discord Account for Notifications"),
   ).toBeVisible();
-  await card.getByRole("button", { name: "Add Discord Account" }).click();
+  const addAccount: Locator = card.getByTestId("card-button");
+  await expect(addAccount).toHaveAccessibleName("Add Discord Account");
+  await addAccount.click();
   await expect(card.getByText("Discord E2E", { exact: false })).toBeVisible();
   expect(await methods()).toHaveLength(1);
 
