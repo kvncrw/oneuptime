@@ -267,7 +267,7 @@ describe("DiscordBindingService personal-method cascade", () => {
       "update UserOnCallLogTimeline",
       "delete UserNotificationRule",
       "delete UserDiscord",
-      "raw update",
+      "update WorkspaceUserAuthToken",
     ]);
   });
 
@@ -282,7 +282,7 @@ describe("DiscordBindingService personal-method cascade", () => {
     await linkAs(rows, DISCORD_USER_ID);
 
     expect(cascade).not.toHaveBeenCalled();
-    expect(fake.steps).toEqual(["raw update"]);
+    expect(fake.steps).toEqual(["update WorkspaceUserAuthToken"]);
   });
 
   test("a first link has nothing to remove", async () => {

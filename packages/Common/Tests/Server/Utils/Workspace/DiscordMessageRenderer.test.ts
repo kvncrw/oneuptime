@@ -78,6 +78,8 @@ describe("Discord message rendering", () => {
       return DiscordMessageRenderer.render({
         messageBlocks: [{ _type: "WorkspaceModalBlock" }],
       });
-    }).toThrow("Unsupported");
+    }).toThrow(
+      "Discord cannot render a message block of type WorkspaceModalBlock.",
+    );
   });
 });
