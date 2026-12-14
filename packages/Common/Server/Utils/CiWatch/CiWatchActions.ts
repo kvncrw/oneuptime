@@ -212,7 +212,7 @@ export default class CiWatchActions {
 
     await CiWorkflowEventService.updateOneBy({
       query: { _id: eventId.toString(), projectId: scope.projectId },
-      data: { issueUrl, actedByUserId: scope.userId },
+      data: { issueUrl },
       props: scope.props,
     });
 
@@ -627,10 +627,8 @@ export default class CiWatchActions {
   }
 
   /*
-   * Edit-scoped load: the read above, then a scoped write of actedByUserId
-   * on the event. The write is the EditCiWatch check — the framework
-   * refuses it for a member without the permission — and it doubles as the
-   * audit trail of who pressed what.
+   * Check edit access as the linked member before OneUptime records who
+   * acted. DatabaseService removes the audit field from member writes.
    */
   private static async loadForEdit(
     scope: CiWatchActionScope,
@@ -641,10 +639,23 @@ export default class CiWatchActions {
       eventId,
     );
 
+    const editable: CiWorkflowEvent | null =
+      await CiWorkflowEventService.findOneUpdatableById({
+        id: eventId,
+        select: { projectId: true },
+        props: scope.props,
+      });
+
+    if (!editable?.projectId?.equals(scope.projectId)) {
+      throw new NotAuthorizedException(
+        "You do not have permission to act on CI alerts in this project.",
+      );
+    }
+
     const updated: number = await CiWorkflowEventService.updateOneBy({
       query: { _id: eventId.toString(), projectId: scope.projectId },
       data: { actedByUserId: scope.userId },
-      props: scope.props,
+      props: { isRoot: true, userId: scope.userId },
     });
 
     if (!updated) {

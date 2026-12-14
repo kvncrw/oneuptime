@@ -21,7 +21,8 @@ import { LLMMessage } from "../LLM/LLMService";
  * posts the alert regardless. The log tail arrives already scrubbed.
  */
 
-const ANALYSIS_TIMEOUT_MS: number = 60_000;
+// Leave time for GitHub reads and posting the alert before ingress times out.
+const ANALYSIS_TIMEOUT_MS: number = 45_000;
 const ANALYSIS_MAX_TOKENS: number = 600;
 
 export interface CiWatchAnalysisInput {

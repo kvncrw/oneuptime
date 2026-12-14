@@ -342,7 +342,10 @@ test("FM17 File issue pressed twice creates one issue and the second press links
   );
   expect(first.status).toBe(200);
   const github: GitHubState = await githubFixture.state();
-  expect(countRequests(github, "POST", /\/issues$/) - issuesBefore).toBe(1);
+  expect(
+    countRequests(github, "POST", /\/issues$/) - issuesBefore,
+    first.content,
+  ).toBe(1);
   const issue: {
     html_url: string;
     title: string;
