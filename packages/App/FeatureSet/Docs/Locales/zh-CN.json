@@ -164,6 +164,8 @@
     "Real User Monitoring": "真实用户监控"
   },
   "navLinks": {
+    "CI Watch": "CI Watch",
+    "Discord Integration": "Discord Integration",
     "Getting Started": "入门指南",
     "Quickstart": "快速开始",
     "Core Concepts": "核心概念",

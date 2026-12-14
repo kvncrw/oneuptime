@@ -187,6 +187,7 @@ import MessageQueueOwnerRuleService from "./MessageQueueOwnerRuleService";
 import MessageQueueOwnerTeamService from "./MessageQueueOwnerTeamService";
 import MessageQueueOwnerUserService from "./MessageQueueOwnerUserService";
 import LlmLogService from "./LlmLogService";
+import DiscordResourceThreadService from "./DiscordResourceThreadService";
 import LlmProviderService from "./LlmProviderService";
 import DataSourceService from "./DataSourceService";
 import AuditLogService from "./AuditLogService";
@@ -420,6 +421,7 @@ import UserIncomingCallNumberService from "./UserIncomingCallNumberService";
 import UserWhatsAppService from "./UserWhatsAppService";
 import UserTelegramService from "./UserTelegramService";
 import UserSlackService from "./UserSlackService";
+import UserDiscordService from "./UserDiscordService";
 import UserMicrosoftTeamsService from "./UserMicrosoftTeamsService";
 import UserMattermostService from "./UserMattermostService";
 import WorkflowLogService from "./WorkflowLogService";
@@ -601,6 +603,9 @@ import LlmObservabilityConnectionService from "./LlmObservabilityConnectionServi
 import ExternalMcpServerService from "./ExternalMcpServerService";
 import ExternalMcpToolReadOnlyMarkService from "./ExternalMcpToolReadOnlyMarkService";
 import LlmModelPriceService from "./LlmModelPriceService";
+import CiWatchConfigService from "./CiWatchConfigService";
+import CiWorkflowService from "./CiWorkflowService";
+import CiWorkflowEventService from "./CiWorkflowEventService";
 import ServiceLevelObjectiveOwnerUserService from "./ServiceLevelObjectiveOwnerUserService";
 import ServiceLevelObjectiveOwnerTeamService from "./ServiceLevelObjectiveOwnerTeamService";
 import ServiceLevelObjectiveMonitorRuleService from "./ServiceLevelObjectiveMonitorRuleService";
@@ -638,6 +643,7 @@ import WorkspaceNotificationSummaryService from "./WorkspaceNotificationSummaryS
 import WorkspaceUserGroupService from "./WorkspaceUserGroupService";
 import WorkspaceUserNotificationService from "./WorkspaceUserNotificationService";
 import OnCallDutyPolicyUserOverrideService from "./OnCallDutyPolicyUserOverrideService";
+import DiscordInteractionReceiptService from "./DiscordInteractionReceiptService";
 
 import MonitorLogService from "./MonitorLogService";
 import NetworkFlowService from "./NetworkFlowService";
@@ -930,6 +936,7 @@ const services: Array<BaseService> = [
    * hard-delete jobs read only this list.
    */
   LlmLogService,
+  DiscordResourceThreadService,
   LlmProviderService,
   DataSourceService,
 
@@ -1079,6 +1086,7 @@ const services: Array<BaseService> = [
   UserWhatsAppService,
   UserTelegramService,
   UserSlackService,
+  UserDiscordService,
   UserMicrosoftTeamsService,
   UserMattermostService,
   UserTotpAuthService,
@@ -1293,6 +1301,9 @@ const services: Array<BaseService> = [
   ExternalMcpServerService,
   ExternalMcpToolReadOnlyMarkService,
   LlmModelPriceService,
+  CiWatchConfigService,
+  CiWorkflowService,
+  CiWorkflowEventService,
   ServiceLevelObjectiveOwnerUserService,
   ServiceLevelObjectiveOwnerTeamService,
   ServiceLevelObjectiveMonitorRuleService,
@@ -1309,6 +1320,7 @@ const services: Array<BaseService> = [
   MonitorTestService,
 
   WorkspaceProjectAuthTokenService,
+  DiscordInteractionReceiptService,
   WorkspaceUserAuthTokenService,
   WorkspaceSettingService,
   WorkspaceNotificationRuleService,

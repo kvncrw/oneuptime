@@ -105,6 +105,7 @@ const SCHEDULE_ID: ObjectID = new ObjectID(
 const SLACK_USER_ID: string = "U0123ABCD";
 const TEAMS_USER_ID: string = "entra-object-id-1";
 const MATTERMOST_USER_ID: string = "abcdefghijklmnopqrstuvwxyz";
+const DISCORD_USER_ID: string = "123456789012345678";
 const ACK_SHORT_URL: string = "https://oneuptime.example.com/l/abc123";
 
 type ExecuteOptions = Parameters<
@@ -117,6 +118,7 @@ interface TimelineRow {
   userSlackId: ObjectID | undefined;
   userMicrosoftTeamsId: ObjectID | undefined;
   userMattermostId: ObjectID | undefined;
+  userDiscordId: ObjectID | undefined;
 }
 
 /*
@@ -317,6 +319,7 @@ describe("deliverNotificationForRule - Slack, Microsoft Teams and Mattermost", (
           userSlackId: data.userSlackId,
           userMicrosoftTeamsId: data.userMicrosoftTeamsId,
           userMattermostId: data.userMattermostId,
+          userDiscordId: data.userDiscordId,
         });
 
         return Promise.resolve({

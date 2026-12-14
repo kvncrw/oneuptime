@@ -1568,6 +1568,10 @@ const DESCRIPTIONS: Dictionary<string> = {
     "This permission can edit LLM Model Prices of this project.",
   [Permission.ReadProjectLlmModelPrice]:
     "This permission can read LLM Model Prices of this project.",
+  [Permission.ReadCiWatch]:
+    "Read the project’s CI Watch configuration, watched workflows and alerts.",
+  [Permission.EditCiWatch]:
+    "Configure CI Watch, manage workflow alerts and file issues from alerts.",
   [Permission.CreateProjectMetricRecordingRule]:
     "This permission can create Metric Recording Rules (derived metrics) in this project.",
   [Permission.DeleteProjectMetricRecordingRule]:

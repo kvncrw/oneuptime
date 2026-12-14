@@ -52,6 +52,9 @@ import ProductBrandingText from "../../ProductBrandingText";
 import CiFailureAutoRepair, {
   CiFailureAutoRepairResult,
 } from "../../AI/CodeFix/CiFailureAutoRepair";
+import CiWatchIntake, {
+  CiWatchWebhookResult,
+} from "../../CiWatch/CiWatchIntake";
 
 /*
  * The interactive half of the GitHub App: everything between a verified
@@ -298,9 +301,13 @@ export default class GitHubWebhookHandler {
         deliveryId: data.deliveryId,
       });
 
+    const watch: CiWatchWebhookResult =
+      await CiWatchIntake.handleWorkflowRunWebhook(data.payload);
+
     return {
-      handled: result.enqueued,
-      outcome: result.outcome,
+      handled: result.enqueued || watch.handled,
+      outcome:
+        watch.handled && !result.enqueued ? watch.outcome : result.outcome,
       ...(result.aiRunId ? { aiRunId: result.aiRunId } : {}),
     };
   }

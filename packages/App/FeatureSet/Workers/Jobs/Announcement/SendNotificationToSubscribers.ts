@@ -36,6 +36,7 @@ import StatusPageEventType from "Common/Types/StatusPage/StatusPageEventType";
 import StatusPageSubscriberNotificationStatus from "Common/Types/StatusPage/StatusPageSubscriberNotificationStatus";
 import { STATUS_PAGE_OF_BLOCKED_PROJECT_SENDS_NOTHING_MESSAGE } from "Common/Types/StatusPage/StatusPageProjectBlock";
 import SlackUtil from "Common/Server/Utils/Workspace/Slack/Slack";
+import DiscordWebhook from "Common/Server/Utils/Workspace/Discord/DiscordWebhook";
 import MicrosoftTeamsUtil from "Common/Server/Utils/Workspace/MicrosoftTeams/MicrosoftTeams";
 import StatusPageSubscriberWebhookUtil from "Common/Server/Utils/StatusPageSubscriberWebhook";
 import StatusPageResourceUtil from "Common/Server/Utils/StatusPageResource";
@@ -371,6 +372,15 @@ const notifySubscribersOfAnnouncement: (data: {
             },
           ),
         ]);
+        const discordTemplate: StatusPageSubscriberNotificationTemplate | null =
+          await StatusPageSubscriberNotificationTemplateService.getTemplateForStatusPage(
+            {
+              statusPageId: statuspage.id!,
+              eventType: copy.templateEventType,
+              notificationMethod:
+                StatusPageSubscriberNotificationMethod.Discord,
+            },
+          );
 
         logger.debug(
           `Fanning out announcement ${announcement.id} notifications for status page ${statuspage.id} (${statusPageName}).`,
@@ -623,6 +633,36 @@ ${SubscriberMessageText.chatLinks(translator, { statusPageUrl: statusPageURL, un
                     text: SlackUtil.convertMarkdownToSlackRichText(
                       slackMessage,
                     ),
+                  }).catch((err: Error) => {
+                    logger.error(err, EXTERNAL_FAULT);
+                  }),
+                );
+              }
+
+              if (subscriber.discordIncomingWebhookUrl) {
+                logger.debug(
+                  `Queueing Discord notification to subscriber ${subscriber._id} for announcement ${announcement.id}.`,
+                );
+
+                // Build Discord message - use custom template if available
+                let discordMessage: string;
+                if (discordTemplate?.templateBody) {
+                  // Discord gets the raw markdown description.
+                  discordMessage =
+                    StatusPageSubscriberNotificationTemplateServiceClass.compileTemplate(
+                      discordTemplate.templateBody,
+                      subscriberMarkdownTemplateVariables,
+                    );
+                } else {
+                  // OneUptime's own words, in the subscriber's language.
+                  discordMessage = getChatMessage();
+                }
+
+                // send Discord notification here.
+                deliveries.push(
+                  DiscordWebhook.sendOrThrow({
+                    url: subscriber.discordIncomingWebhookUrl,
+                    text: discordMessage,
                   }).catch((err: Error) => {
                     logger.error(err, EXTERNAL_FAULT);
                   }),

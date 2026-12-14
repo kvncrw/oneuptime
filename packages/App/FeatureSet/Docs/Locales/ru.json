@@ -164,6 +164,8 @@
     "Real User Monitoring": "Мониторинг реальных пользователей"
   },
   "navLinks": {
+    "CI Watch": "CI Watch",
+    "Discord Integration": "Discord Integration",
     "Getting Started": "Начало работы",
     "Quickstart": "Быстрый старт",
     "Core Concepts": "Основные понятия",

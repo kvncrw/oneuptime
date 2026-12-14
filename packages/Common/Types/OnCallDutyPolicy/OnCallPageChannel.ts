@@ -33,6 +33,7 @@ export enum OnCallPageChannel {
   Slack = "Slack",
   MicrosoftTeams = "Microsoft Teams",
   Mattermost = "Mattermost",
+  Discord = "Discord",
   Webhook = "Webhook",
   CustomChannel = "Custom Channel",
 }
@@ -52,6 +53,7 @@ export interface OnCallPageNotificationMethods {
   userSlackId?: unknown;
   userMicrosoftTeamsId?: unknown;
   userMattermostId?: unknown;
+  userDiscordId?: unknown;
   userWebhookId?: unknown;
   customNotificationChannelId?: unknown;
 }
@@ -139,6 +141,12 @@ export const ON_CALL_PAGE_CHANNELS: ReadonlyArray<OnCallPageChannelInfo> = [
     field: "userMattermostId",
     name: "Mattermost",
     shortName: "Mattermost",
+  },
+  {
+    channel: OnCallPageChannel.Discord,
+    field: "userDiscordId",
+    name: "Discord",
+    shortName: "Discord",
   },
   {
     channel: OnCallPageChannel.Webhook,

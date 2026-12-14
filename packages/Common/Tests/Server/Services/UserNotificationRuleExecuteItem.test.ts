@@ -305,7 +305,7 @@ describe("UserNotificationRuleService.executeNotificationRuleItem", () => {
       telegram: jest
         .spyOn(TelegramService, "sendTelegramMessage")
         .mockResolvedValue(undefined as never),
-      // Slack and Microsoft Teams both deliver through this one service.
+      // Slack, Microsoft Teams and Discord all deliver through this one service.
       workspaceMessage: jest
         .spyOn(WorkspaceUserNotificationService, "sendDirectMessageToUser")
         .mockResolvedValue(undefined as never),
@@ -636,7 +636,7 @@ describe("UserNotificationRuleService.executeNotificationRuleItem", () => {
        * the loaded relation's userId against the rule's, and it can only report
        * a mismatch it can SEE - an unselected column arrives as `undefined` and
        * is deliberately read as "no evidence", so dropping any one of these
-       * nine silently disables the backstop for that channel.
+       * ten silently disables the backstop for that channel.
        *
        * Kept as an exact-shape assertion on purpose. This test caught the
        * column being added, which is the whole argument for not relaxing it
@@ -744,6 +744,7 @@ describe("UserNotificationRuleService.executeNotificationRuleItem", () => {
       ["userSlack"],
       ["userMicrosoftTeams"],
       ["userMattermost"],
+      ["userDiscord"],
       ["userEmail"],
       ["userPush"],
     ])(
@@ -765,6 +766,7 @@ describe("UserNotificationRuleService.executeNotificationRuleItem", () => {
       ["userSlack", "slackUserId"],
       ["userMicrosoftTeams", "microsoftTeamsUserId"],
       ["userMattermost", "mattermostUserId"],
+      ["userDiscord", "discordUserId"],
       ["userEmail", "email"],
       ["userPush", "deviceToken"],
     ])(

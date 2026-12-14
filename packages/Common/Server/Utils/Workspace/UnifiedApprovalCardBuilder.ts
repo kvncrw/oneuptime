@@ -1025,6 +1025,10 @@ export default class UnifiedApprovalCardBuilder {
           workspaceType: WorkspaceType.Mattermost,
           card: UnifiedApprovalCardBuilder.buildMattermostCard(item, options),
         };
+      case WorkspaceType.Discord:
+        throw new Error(
+          "Approval cards support Slack, Microsoft Teams, Mattermost and Matrix.",
+        );
       case WorkspaceType.Matrix: {
         const mattermostCard: MattermostApprovalCard =
           UnifiedApprovalCardBuilder.buildMattermostCard(item, options);

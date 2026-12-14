@@ -22,6 +22,7 @@ const CONNECTION_PAGES: Readonly<Record<WorkspaceType, string>> = {
   [WorkspaceType.MicrosoftTeams]: "settings/microsoft-teams-integration",
   [WorkspaceType.Mattermost]: "settings/mattermost-integration",
   [WorkspaceType.Matrix]: "settings/matrix-integration",
+  [WorkspaceType.Discord]: "settings/discord-integration",
 };
 
 export interface WorkspaceBrokenEmail {

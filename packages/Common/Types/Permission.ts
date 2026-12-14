@@ -684,6 +684,9 @@ enum Permission {
   ReadProjectLlmModelPrice = "ReadProjectLlmModelPrice",
 
   // Metric Recording Rules (derived metrics)
+  ReadCiWatch = "ReadCiWatch",
+  EditCiWatch = "EditCiWatch",
+
   CreateProjectMetricRecordingRule = "CreateProjectMetricRecordingRule",
   DeleteProjectMetricRecordingRule = "DeleteProjectMetricRecordingRule",
   EditProjectMetricRecordingRule = "EditProjectMetricRecordingRule",

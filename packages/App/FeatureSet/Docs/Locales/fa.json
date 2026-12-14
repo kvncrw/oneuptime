@@ -164,6 +164,8 @@
     "Real User Monitoring": "پایش کاربران واقعی"
   },
   "navLinks": {
+    "CI Watch": "CI Watch",
+    "Discord Integration": "Discord Integration",
     "Getting Started": "شروع به کار",
     "Quickstart": "شروع سریع",
     "Core Concepts": "مفاهیم اصلی",

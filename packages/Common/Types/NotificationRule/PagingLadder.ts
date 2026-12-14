@@ -124,6 +124,7 @@ const GENTLEST_FIRST: ReadonlyArray<OnCallPageChannel> = [
   OnCallPageChannel.Slack,
   OnCallPageChannel.MicrosoftTeams,
   OnCallPageChannel.Mattermost,
+  OnCallPageChannel.Discord,
   OnCallPageChannel.Telegram,
   OnCallPageChannel.WhatsApp,
   OnCallPageChannel.SMS,

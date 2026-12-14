@@ -1,3 +1,4 @@
+import API from "../../../../../Utils/API";
 import ComponentCode, { RunOptions, RunReturnType } from "../../ComponentCode";
 import { getChatMessageNotSent } from "../OtherSystemSaidNothing";
 import { executeWithStepRetry } from "../RetryHelper";
@@ -15,7 +16,7 @@ import ComponentMetadata, {
 } from "../../../../../Types/Workflow/Component";
 import ComponentID from "../../../../../Types/Workflow/ComponentID";
 import DiscordComponents from "../../../../../Types/Workflow/Components/Discord";
-import API from "../../../../../Utils/API";
+import DiscordWebhook from "../../../../Utils/Workspace/Discord/DiscordWebhook";
 import {
   fitTextToLength,
   MAX_DISCORD_MESSAGE_LENGTH,
@@ -68,6 +69,12 @@ export default class SendMessageToChannel extends ComponentCode {
       throw options.onError(new BadDataException("Discord message not found"));
     }
 
+    if (!DiscordWebhook.isValidUrl(String(args["webhook-url"] || ""))) {
+      throw options.onError(
+        new BadDataException("Invalid Discord Webhook URL."),
+      );
+    }
+
     args["webhook-url"] = IncomingWebhookUtils.getPinnedWebhookUrl({
       args,
       options,
@@ -93,6 +100,7 @@ export default class SendMessageToChannel extends ComponentCode {
                * Discord refuses a message of more than 2,000 characters, and
                * the step fails: a longer one is cut to fit, with a note.
                */
+              allowed_mentions: { parse: [] },
               content: fitTextToLength(
                 args["text"]?.toString() || "",
                 MAX_DISCORD_MESSAGE_LENGTH,

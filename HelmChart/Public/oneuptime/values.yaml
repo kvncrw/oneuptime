@@ -5272,6 +5272,19 @@ slackApp:
 # Secret ID; tenantId is the Directory (tenant) ID - the bot authenticates in
 # this tenant, and people sign in to it to connect their Microsoft Teams
 # account. See https://oneuptime.com/docs/self-hosted/microsoft-teams-integration
+discordApp:
+  clientId: ""
+  clientSecret: ""
+  botToken: ""
+  publicKey: ""
+  # Prefer an existing Secret for deployment credentials. All fields are server-only.
+  # existingSecret:
+  #   name: "discord-app"
+  #   clientIdKey: clientId
+  #   clientSecretKey: clientSecret
+  #   botTokenKey: botToken
+  #   publicKeyKey: publicKey
+
 microsoftTeamsApp:
   clientId:
   clientSecret:

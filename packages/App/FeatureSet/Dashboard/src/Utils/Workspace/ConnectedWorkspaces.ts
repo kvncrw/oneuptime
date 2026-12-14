@@ -42,6 +42,7 @@ export const WORKSPACE_TYPES: ReadonlyArray<WorkspaceType> = [
   WorkspaceType.MicrosoftTeams,
   WorkspaceType.Mattermost,
   WorkspaceType.Matrix,
+  WorkspaceType.Discord,
 ];
 
 export interface WorkspaceConnections {

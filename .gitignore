@@ -294,3 +294,6 @@ packages/App/FeatureSet/MobileRecorder/android/.gradle/9.2.0/fileHashes/fileHash
 packages/App/FeatureSet/MobileRecorder/android/.gradle/9.2.0/fileHashes/fileHashes.lock
 packages/App/FeatureSet/MobileRecorder/android/.gradle/9.2.0/fileHashes/fileHashes.bin
 packages/App/FeatureSet/MobileRecorder/android/.gradle/9.2.0/fileHashes/fileHashes.lock
+
+# Isolated integration fixtures hold local credentials and evidence.
+/.scratch/

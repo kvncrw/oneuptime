@@ -99,6 +99,7 @@ export const PAGING_LADDER_DEFAULT_CHANNELS: ReadonlyArray<OnCallPageChannel> =
     OnCallPageChannel.Slack,
     OnCallPageChannel.MicrosoftTeams,
     OnCallPageChannel.Mattermost,
+    OnCallPageChannel.Discord,
     OnCallPageChannel.Webhook,
   ];
 

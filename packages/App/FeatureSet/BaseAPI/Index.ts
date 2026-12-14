@@ -150,6 +150,7 @@ import UserIncomingCallNumberAPI from "Common/Server/API/UserIncomingCallNumberA
 import UserWhatsAppAPI from "Common/Server/API/UserWhatsAppAPI";
 import UserTelegramAPI from "Common/Server/API/UserTelegramAPI";
 import UserSlackAPI from "Common/Server/API/UserSlackAPI";
+import UserDiscordAPI from "Common/Server/API/UserDiscordAPI";
 import UserMicrosoftTeamsAPI from "Common/Server/API/UserMicrosoftTeamsAPI";
 import UserMattermostAPI from "Common/Server/API/UserMattermostAPI";
 import UserWebhookAPI from "Common/Server/API/UserWebhookAPI";
@@ -601,6 +602,15 @@ import ScheduledMaintenanceMeasurementValueService, {
 import LlmCostBudgetService, {
   Service as LlmCostBudgetServiceType,
 } from "Common/Server/Services/LlmCostBudgetService";
+import CiWatchConfigService, {
+  Service as CiWatchConfigServiceType,
+} from "Common/Server/Services/CiWatchConfigService";
+import CiWorkflowService, {
+  Service as CiWorkflowServiceType,
+} from "Common/Server/Services/CiWorkflowService";
+import CiWorkflowEventService, {
+  Service as CiWorkflowEventServiceType,
+} from "Common/Server/Services/CiWorkflowEventService";
 import LlmModelPriceService, {
   Service as LlmModelPriceServiceType,
 } from "Common/Server/Services/LlmModelPriceService";
@@ -1203,6 +1213,12 @@ import CephClusterOwnerTeamService, {
 import CephClusterOwnerUserService, {
   Service as CephClusterOwnerUserServiceType,
 } from "Common/Server/Services/CephClusterOwnerUserService";
+import DiscordResourceThread from "Common/Models/DatabaseModels/DiscordResourceThread";
+import DiscordResourceThreadService, {
+  Service as DiscordResourceThreadServiceType,
+} from "Common/Server/Services/DiscordResourceThreadService";
+import DiscordResourceThreadAPI from "Common/Server/API/DiscordResourceThreadAPI";
+import CiWatchAPI from "Common/Server/API/CiWatchAPI";
 import StorageArrayOwnerTeamService, {
   Service as StorageArrayOwnerTeamServiceType,
 } from "Common/Server/Services/StorageArrayOwnerTeamService";
@@ -1809,6 +1825,9 @@ import ScheduledMaintenanceMeasurement from "Common/Models/DatabaseModels/Schedu
 import ScheduledMaintenanceMeasurementValue from "Common/Models/DatabaseModels/ScheduledMaintenanceMeasurementValue";
 import LlmCostBudget from "Common/Models/DatabaseModels/LlmCostBudget";
 import LlmModelPrice from "Common/Models/DatabaseModels/LlmModelPrice";
+import CiWatchConfig from "Common/Models/DatabaseModels/CiWatchConfig";
+import CiWorkflow from "Common/Models/DatabaseModels/CiWorkflow";
+import CiWorkflowEvent from "Common/Models/DatabaseModels/CiWorkflowEvent";
 import ServiceLevelObjectiveOwnerUser from "Common/Models/DatabaseModels/ServiceLevelObjectiveOwnerUser";
 import ServiceLevelObjectiveOwnerTeam from "Common/Models/DatabaseModels/ServiceLevelObjectiveOwnerTeam";
 import ServiceLevelObjectiveMonitorRule from "Common/Models/DatabaseModels/ServiceLevelObjectiveMonitorRule";
@@ -2173,6 +2192,7 @@ import ScheduledMaintenanceFeedService, {
 } from "Common/Server/Services/ScheduledMaintenanceFeedService";
 
 import SlackAPI from "Common/Server/API/SlackAPI";
+import DiscordAPI from "Common/Server/API/DiscordAPI";
 import MicrosoftTeamsAPI from "Common/Server/API/MicrosoftTeamsAPI";
 import MattermostAPI from "Common/Server/API/MattermostAPI";
 import MatrixAPI from "Common/Server/API/MatrixAPI";
@@ -4082,6 +4102,31 @@ const BaseAPIFeatureSet: FeatureSet = {
       new BaseAPI<LlmCostBudget, LlmCostBudgetServiceType>(
         LlmCostBudget,
         LlmCostBudgetService,
+      ).getRouter(),
+    );
+
+    // CI Watch
+    app.use(
+      `/${APP_NAME.toLocaleLowerCase()}`,
+      new BaseAPI<CiWatchConfig, CiWatchConfigServiceType>(
+        CiWatchConfig,
+        CiWatchConfigService,
+      ).getRouter(),
+    );
+
+    app.use(
+      `/${APP_NAME.toLocaleLowerCase()}`,
+      new BaseAPI<CiWorkflow, CiWorkflowServiceType>(
+        CiWorkflow,
+        CiWorkflowService,
+      ).getRouter(),
+    );
+
+    app.use(
+      `/${APP_NAME.toLocaleLowerCase()}`,
+      new BaseAPI<CiWorkflowEvent, CiWorkflowEventServiceType>(
+        CiWorkflowEvent,
+        CiWorkflowEventService,
       ).getRouter(),
     );
 
@@ -6957,6 +7002,14 @@ const BaseAPIFeatureSet: FeatureSet = {
 
     app.use(
       `/${APP_NAME.toLocaleLowerCase()}`,
+      new BaseAPI<DiscordResourceThread, DiscordResourceThreadServiceType>(
+        DiscordResourceThread,
+        DiscordResourceThreadService,
+      ).getRouter(),
+    );
+
+    app.use(
+      `/${APP_NAME.toLocaleLowerCase()}`,
       new BaseAPI<StorageArray, StorageArrayServiceType>(
         StorageArray,
         StorageArrayService,
@@ -8044,6 +8097,12 @@ const BaseAPIFeatureSet: FeatureSet = {
       new MattermostAPI().getRouter(),
     );
     app.use(`/${APP_NAME.toLocaleLowerCase()}`, new MatrixAPI().getRouter());
+    app.use(`/${APP_NAME.toLocaleLowerCase()}`, new DiscordAPI().getRouter());
+    app.use(
+      `/${APP_NAME.toLocaleLowerCase()}`,
+      new DiscordResourceThreadAPI().getRouter(),
+    );
+    app.use(`/${APP_NAME.toLocaleLowerCase()}`, new CiWatchAPI().getRouter());
     app.use(
       `/${APP_NAME.toLocaleLowerCase()}`,
       new MicrosoftTeamsAPI().getRouter(),
@@ -8097,6 +8156,10 @@ const BaseAPIFeatureSet: FeatureSet = {
     app.use(
       `/${APP_NAME.toLocaleLowerCase()}`,
       new UserMattermostAPI().getRouter(),
+    );
+    app.use(
+      `/${APP_NAME.toLocaleLowerCase()}`,
+      new UserDiscordAPI().getRouter(),
     );
     app.use(
       `/${APP_NAME.toLocaleLowerCase()}`,

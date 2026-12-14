@@ -23,6 +23,8 @@ export const MonitorsRoutePath: Dictionary<string> = {
     "workspace-connection-mattermost",
   [PageMap.MONITORS_WORKSPACE_CONNECTION_MATRIX]: "workspace-connection-matrix",
   [PageMap.MONITORS_WORKSPACE_CONNECTIONS]: "workspace-connections",
+  [PageMap.MONITORS_WORKSPACE_CONNECTION_DISCORD]:
+    "workspace-connection-discord",
 
   // Monitor Settings
   [PageMap.MONITORS_SETTINGS]: "settings/status",
@@ -1492,6 +1494,8 @@ export const IncidentsRoutePath: Dictionary<string> = {
   [PageMap.INCIDENTS_WORKSPACE_CONNECTION_MATRIX]:
     "workspace-connection-matrix",
   [PageMap.INCIDENTS_WORKSPACE_CONNECTIONS]: "workspace-connections",
+  [PageMap.INCIDENTS_WORKSPACE_CONNECTION_DISCORD]:
+    "workspace-connection-discord",
   [PageMap.INCIDENT_CREATE]: "create",
 
   // Incident Episodes
@@ -1601,6 +1605,7 @@ export const AlertsRoutePath: Dictionary<string> = {
     "workspace-connection-mattermost",
   [PageMap.ALERTS_WORKSPACE_CONNECTION_MATRIX]: "workspace-connection-matrix",
   [PageMap.ALERTS_WORKSPACE_CONNECTIONS]: "workspace-connections",
+  [PageMap.ALERTS_WORKSPACE_CONNECTION_DISCORD]: "workspace-connection-discord",
 
   // Alert Episodes
   [PageMap.ALERT_EPISODES]: "episodes",
@@ -1687,6 +1692,8 @@ export const ScheduledMaintenanceEventsRoutePath: Dictionary<string> = {
     "workspace-connection-matrix",
   [PageMap.SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTIONS]:
     "workspace-connections",
+  [PageMap.SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_DISCORD]:
+    "workspace-connection-discord",
   [PageMap.SCHEDULED_MAINTENANCE_EVENT_CREATE]: "create",
 
   // Scheduled Maintenance Settings
@@ -1757,6 +1764,7 @@ export const SettingsRoutePath: Dictionary<string> = {
   [PageMap.SETTINGS_TELEMETRY_INGESTION_KEY_VIEW]: `telemetry-ingestion-keys/${RouteParams.ModelID}`,
   [PageMap.SETTINGS_TELEMETRY_SETTINGS]: `telemetry-settings`,
   [PageMap.SETTINGS_TELEMETRY_PRIVACY_RULES]: `telemetry-privacy-rules`,
+  [PageMap.SETTINGS_DISCORD_INTEGRATION]: "discord-integration",
   [PageMap.SETTINGS_SLACK_INTEGRATION]: "slack-integration",
   [PageMap.SETTINGS_MICROSOFT_TEAMS_INTEGRATION]: "microsoft-teams-integration",
   [PageMap.SETTINGS_MATTERMOST_INTEGRATION]: "mattermost-integration",
@@ -1864,6 +1872,8 @@ export const OnCallDutyRoutePath: Dictionary<string> = {
   [PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_MATRIX]:
     "workspace-connection-matrix",
   [PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTIONS]: "workspace-connections",
+  [PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD]:
+    "workspace-connection-discord",
 
   // Incoming Call Policy
   [PageMap.ON_CALL_DUTY_INCOMING_CALL_POLICIES]: "incoming-call-policies",
@@ -1900,6 +1910,7 @@ export const UserSettingsRoutePath: Dictionary<string> = {
   [PageMap.USER_SETTINGS_NOTIFICATION_SETTINGS]: "notification-settings",
   [PageMap.USER_SETTINGS_NOTIFICATION_METHODS]: "notification-methods",
   [PageMap.USER_SETTINGS_ON_CALL_RULES]: ON_CALL_RULES_PAGE_PATH,
+  [PageMap.USER_SETTINGS_DISCORD_INTEGRATION]: "discord-integration",
   [PageMap.USER_SETTINGS_SLACK_INTEGRATION]: "slack-integration",
   [PageMap.USER_SETTINGS_MICROSOFT_TEAMS_INTEGRATION]:
     "microsoft-teams-integration",
@@ -1983,6 +1994,11 @@ const RouteMap: Dictionary<Route> = {
   [PageMap.MONITORS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS]: new Route(
     `/dashboard/${RouteParams.ProjectID}/monitors/${
       MonitorsRoutePath[PageMap.MONITORS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS]
+    }`,
+  ),
+  [PageMap.MONITORS_WORKSPACE_CONNECTION_DISCORD]: new Route(
+    `/dashboard/${RouteParams.ProjectID}/monitors/${
+      MonitorsRoutePath[PageMap.MONITORS_WORKSPACE_CONNECTION_DISCORD]
     }`,
   ),
 
@@ -2242,6 +2258,11 @@ const RouteMap: Dictionary<Route> = {
   [PageMap.ALERTS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS]: new Route(
     `/dashboard/${RouteParams.ProjectID}/alerts/${
       AlertsRoutePath[PageMap.ALERTS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS]
+    }`,
+  ),
+  [PageMap.ALERTS_WORKSPACE_CONNECTION_DISCORD]: new Route(
+    `/dashboard/${RouteParams.ProjectID}/alerts/${
+      AlertsRoutePath[PageMap.ALERTS_WORKSPACE_CONNECTION_DISCORD]
     }`,
   ),
 
@@ -2666,6 +2687,11 @@ const RouteMap: Dictionary<Route> = {
   [PageMap.INCIDENTS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS]: new Route(
     `/dashboard/${RouteParams.ProjectID}/incidents/${
       IncidentsRoutePath[PageMap.INCIDENTS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS]
+    }`,
+  ),
+  [PageMap.INCIDENTS_WORKSPACE_CONNECTION_DISCORD]: new Route(
+    `/dashboard/${RouteParams.ProjectID}/incidents/${
+      IncidentsRoutePath[PageMap.INCIDENTS_WORKSPACE_CONNECTION_DISCORD]
     }`,
   ),
 
@@ -9478,6 +9504,12 @@ const RouteMap: Dictionary<Route> = {
     }`,
   ),
 
+  [PageMap.STATUS_PAGE_VIEW_DISCORD_SUBSCRIBERS]: new Route(
+    `/dashboard/${RouteParams.ProjectID}/status-pages/${
+      StatusPagesRoutePath[PageMap.STATUS_PAGE_VIEW_DISCORD_SUBSCRIBERS]
+    }`,
+  ),
+
   [PageMap.SECURITY_EVENTS_SETTINGS_RISK_SCORING]: new Route(
     `/dashboard/${RouteParams.ProjectID}/security-events/${
       SecurityEventsRoutePath[PageMap.SECURITY_EVENTS_SETTINGS_RISK_SCORING]
@@ -9807,6 +9839,12 @@ const RouteMap: Dictionary<Route> = {
   [PageMap.DATA_OBSERVABILITY_TABLES_UNUSED]: new Route(
     `/dashboard/${RouteParams.ProjectID}/data-observability/${
       DataObservabilityRoutePath[PageMap.DATA_OBSERVABILITY_TABLES_UNUSED]
+    }`,
+  ),
+
+  [PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD]: new Route(
+    `/dashboard/${RouteParams.ProjectID}/on-call-duty/${
+      OnCallDutyRoutePath[PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD]
     }`,
   ),
 
@@ -10334,6 +10372,12 @@ const RouteMap: Dictionary<Route> = {
     }`,
   ),
 
+  [PageMap.USER_SETTINGS_DISCORD_INTEGRATION]: new Route(
+    `/dashboard/${RouteParams.ProjectID}/user-settings/${
+      UserSettingsRoutePath[PageMap.USER_SETTINGS_DISCORD_INTEGRATION]
+    }`,
+  ),
+
   [PageMap.USER_SETTINGS_SLACK_INTEGRATION]: new Route(
     `/dashboard/${RouteParams.ProjectID}/user-settings/${
       UserSettingsRoutePath[PageMap.USER_SETTINGS_SLACK_INTEGRATION]
@@ -10696,6 +10740,12 @@ const RouteMap: Dictionary<Route> = {
   [PageMap.SETTINGS_APIKEY_VIEW]: new Route(
     `/dashboard/${RouteParams.ProjectID}/settings/${
       SettingsRoutePath[PageMap.SETTINGS_APIKEY_VIEW]
+    }`,
+  ),
+
+  [PageMap.SETTINGS_DISCORD_INTEGRATION]: new Route(
+    `/dashboard/${RouteParams.ProjectID}/settings/${
+      SettingsRoutePath[PageMap.SETTINGS_DISCORD_INTEGRATION]
     }`,
   ),
 

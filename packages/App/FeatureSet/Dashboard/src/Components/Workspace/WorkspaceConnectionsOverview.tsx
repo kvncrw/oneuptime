@@ -1,3 +1,4 @@
+import Icon from "Common/UI/Components/Icon/Icon";
 import PageMap from "../../Utils/PageMap";
 import TableSkeleton from "Common/UI/Components/Skeleton/TableSkeleton";
 import Pill from "Common/UI/Components/Pill/Pill";
@@ -63,7 +64,11 @@ export const WorkspaceConnectionTile: FunctionComponent<WorkspaceTileProps> = (
       data-connected={props.isConnected ? "true" : "false"}
       className="flex items-start gap-4 rounded-lg border border-gray-200 bg-white p-4"
     >
-      <ProviderLogoImage logo={copy.logo} size={40} isDecorative={true} />
+      {copy.logo ? (
+        <ProviderLogoImage logo={copy.logo} size={40} isDecorative={true} />
+      ) : (
+        <Icon icon={copy.icon} className="h-10 w-10" />
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-gray-900">
@@ -98,6 +103,7 @@ export interface ComponentProps {
   microsoftTeamsPage: PageMap;
   mattermostPage: PageMap;
   matrixPage: PageMap;
+  discordPage?: PageMap | undefined;
 }
 
 const WorkspaceConnectionsOverview: FunctionComponent<ComponentProps> = (
@@ -105,11 +111,12 @@ const WorkspaceConnectionsOverview: FunctionComponent<ComponentProps> = (
 ): ReactElement => {
   const connections: WorkspaceConnections = useWorkspaceConnections();
 
-  const productPages: Record<WorkspaceType, PageMap> = {
+  const productPages: Partial<Record<WorkspaceType, PageMap>> = {
     [WorkspaceType.Slack]: props.slackPage,
     [WorkspaceType.MicrosoftTeams]: props.microsoftTeamsPage,
     [WorkspaceType.Mattermost]: props.mattermostPage,
     [WorkspaceType.Matrix]: props.matrixPage,
+    ...(props.discordPage && { [WorkspaceType.Discord]: props.discordPage }),
   };
 
   let body: ReactElement;
@@ -122,16 +129,22 @@ const WorkspaceConnectionsOverview: FunctionComponent<ComponentProps> = (
         data-testid="workspace-connections"
         className="grid grid-cols-1 gap-3 lg:grid-cols-2"
       >
-        {WORKSPACE_TYPES.map((workspaceType: WorkspaceType): ReactElement => {
-          return (
-            <WorkspaceConnectionTile
-              key={workspaceType}
-              workspaceType={workspaceType}
-              isConnected={connected.includes(workspaceType)}
-              productPage={productPages[workspaceType]}
-            />
-          );
-        })}
+        {WORKSPACE_TYPES.map(
+          (workspaceType: WorkspaceType): ReactElement | null => {
+            const page: PageMap | undefined = productPages[workspaceType];
+            if (!page) {
+              return null;
+            }
+            return (
+              <WorkspaceConnectionTile
+                key={workspaceType}
+                workspaceType={workspaceType}
+                isConnected={connected.includes(workspaceType)}
+                productPage={page}
+              />
+            );
+          },
+        )}
       </ul>
     );
   } else if (connections.error) {

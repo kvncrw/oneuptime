@@ -38,6 +38,11 @@ export function getUserSettingsBreadcrumbs(
       "User Settings",
       "How to Reach Me",
     ]),
+    ...BuildBreadcrumbLinksByTitles(PageMap.USER_SETTINGS_DISCORD_INTEGRATION, [
+      "Project",
+      "User Settings",
+      "Discord Integration",
+    ]),
     ...BuildBreadcrumbLinksByTitles(PageMap.USER_SETTINGS_SLACK_INTEGRATION, [
       "Project",
       "User Settings",

@@ -39,6 +39,10 @@ import WorkspaceUtil from "../Utils/Workspace/Workspace";
 import WorkspaceLiveMessages from "../Utils/Workspace/LiveMessages/WorkspaceLiveMessages";
 import MicrosoftTeamsUtil from "../Utils/Workspace/MicrosoftTeams/MicrosoftTeams";
 import Dictionary from "../../Types/Dictionary";
+import DiscordResourceThreadService, {
+  ResourceRef as DiscordResourceRef,
+  resourceFromNotificationFor as discordResourceFromNotificationFor,
+} from "./DiscordResourceThreadService";
 import WorkspaceUserAuthToken from "../../Models/DatabaseModels/WorkspaceUserAuthToken";
 import WorkspaceUserAuthTokenService from "./WorkspaceUserAuthTokenService";
 import WorkspaceMessagePayload, {
@@ -55,6 +59,7 @@ import WorkspaceProjectAuthToken, {
   SlackMiscData,
   MattermostMiscData,
   MatrixMiscData,
+  DiscordMiscData,
 } from "../../Models/DatabaseModels/WorkspaceProjectAuthToken";
 import WorkspaceProjectAuthTokenService from "./WorkspaceProjectAuthTokenService";
 import SlackOrganization, {
@@ -3473,6 +3478,43 @@ export class Service extends DatabaseService<WorkspaceNotificationRule> {
       );
     }
 
+    /*
+     * The resource column is a cache that is lost when the app dies between
+     * the accepted Discord create and the resource write, and that outlives
+     * an ownership decision made later (stale, orphaned, archived). The
+     * ownership row is the source of truth for Discord: drop every cached
+     * thread it fences, then union the verified active rows in. Channels
+     * the rule names on purpose are not ownership rows and are kept.
+     * Slack and Teams are unchanged.
+     */
+    if (data.workspaceType === WorkspaceType.Discord) {
+      const resource: DiscordResourceRef | null =
+        discordResourceFromNotificationFor(data.notificationFor);
+      if (resource) {
+        const owned: {
+          active: Array<WorkspaceChannel>;
+          fenced: Array<string>;
+        } = await DiscordResourceThreadService.channelsForResource({
+          projectId: data.projectId,
+          resource,
+        });
+        monitorChannels = monitorChannels.filter(
+          (existing: WorkspaceChannel): boolean => {
+            return !owned.fenced.includes(existing.id);
+          },
+        );
+        for (const channel of owned.active) {
+          if (
+            !monitorChannels.some((existing: WorkspaceChannel): boolean => {
+              return existing.id === channel.id;
+            })
+          ) {
+            monitorChannels.push(channel);
+          }
+        }
+      }
+    }
+
     logger.debug("Workspace channels found:", {
       projectId: data.projectId?.toString(),
     } as LogAttributes);
@@ -3657,6 +3699,7 @@ export class Service extends DatabaseService<WorkspaceNotificationRule> {
       WorkspaceType.MicrosoftTeams,
       WorkspaceType.Mattermost,
       WorkspaceType.Matrix,
+      WorkspaceType.Discord,
     ];
   }
 
@@ -3673,10 +3716,15 @@ export class Service extends DatabaseService<WorkspaceNotificationRule> {
     if (
       data.workspaceType === WorkspaceType.Slack ||
       data.workspaceType === WorkspaceType.Mattermost ||
-      data.workspaceType === WorkspaceType.Matrix
+      data.workspaceType === WorkspaceType.Matrix ||
+      data.workspaceType === WorkspaceType.Discord
     ) {
       const userId: string = (
-        miscData as SlackMiscData | MattermostMiscData | MatrixMiscData
+        miscData as
+          | SlackMiscData
+          | MattermostMiscData
+          | MatrixMiscData
+          | DiscordMiscData
       ).botUserId;
 
       if (!userId) {
@@ -5867,49 +5915,71 @@ export class Service extends DatabaseService<WorkspaceNotificationRule> {
         createChannelData.organization = slackOrganization;
       }
 
+      const discordResource: DiscordResourceRef | null =
+        data.workspaceType === WorkspaceType.Discord && data.notificationFor
+          ? discordResourceFromNotificationFor(data.notificationFor)
+          : null;
+
       let channel: WorkspaceChannel;
-
-      /*
-       * A channel the workspace does not create - Slack refuses a name over
-       * 80 characters (invalid_name_maxlength), Microsoft one over 50 or one
-       * that starts with "_", or neither can be reached - is logged, and the
-       * channels after it are still created. Its error used to end the setup
-       * of the workspace's channels, so the record never kept the channels
-       * created already: nobody was invited to them, and none of the
-       * record's updates were posted there.
-       */
-      try {
-        // Ensure teamId is set for Microsoft Teams
-        if (
-          data.workspaceType === WorkspaceType.MicrosoftTeams &&
-          !createChannelData.teamId
-        ) {
-          throw new BadDataException(
-            "teamId is required for Microsoft Teams channels",
-          );
+      if (discordResource) {
+        const thread: WorkspaceChannel | null =
+          await DiscordResourceThreadService.ensureThread({
+            projectId: data.projectId,
+            authToken: data.projectOrUserAuthTokenForWorkspace,
+            resource: discordResource,
+            notificationRuleId: new ObjectID(
+              notificationChannel.notificationRuleId,
+            ),
+            channelName: notificationChannel.channelName,
+            isPrivate: data.isPrivate === true,
+          });
+        if (!thread) {
+          continue;
         }
+        channel = thread;
+      } else {
+        /*
+         * A channel the workspace does not create - Slack refuses a name over
+         * 80 characters (invalid_name_maxlength), Microsoft one over 50 or one
+         * that starts with "_", or neither can be reached - is logged, and the
+         * channels after it are still created. Its error used to end the setup
+         * of the workspace's channels, so the record never kept the channels
+         * created already: nobody was invited to them, and none of the
+         * record's updates were posted there.
+         */
+        try {
+          // Ensure teamId is set for Microsoft Teams
+          if (
+            data.workspaceType === WorkspaceType.MicrosoftTeams &&
+            !createChannelData.teamId
+          ) {
+            throw new BadDataException(
+              "teamId is required for Microsoft Teams channels",
+            );
+          }
 
-        // A name somebody has already is tried again as name-2 and so on first.
-        channel = await this.createChannelUnderFreeName({
-          workspaceType: data.workspaceType,
-          createChannelData: createChannelData,
-          prefix: notificationChannel.prefix,
-          channelNameParts: data.channelNameParts,
-        });
-      } catch (err) {
-        await this.logChannelNotCreated({
-          projectId: data.projectId,
-          workspaceType: data.workspaceType,
-          channelName: notificationChannel.channelName,
-          error: err,
-          notificationFor: data.notificationFor,
-        });
+          // A name somebody has already is tried again as name-2 and so on first.
+          channel = await this.createChannelUnderFreeName({
+            workspaceType: data.workspaceType,
+            createChannelData: createChannelData,
+            prefix: notificationChannel.prefix,
+            channelNameParts: data.channelNameParts,
+          });
+        } catch (err) {
+          await this.logChannelNotCreated({
+            projectId: data.projectId,
+            workspaceType: data.workspaceType,
+            channelName: notificationChannel.channelName,
+            error: err,
+            notificationFor: data.notificationFor,
+          });
 
-        if (data.throwOnCreateChannelError) {
-          throw err;
+          if (data.throwOnCreateChannelError) {
+            throw err;
+          }
+
+          continue;
         }
-
-        continue;
       }
 
       const notificationWorkspaceChannel: NotificationRuleWorkspaceChannel = {

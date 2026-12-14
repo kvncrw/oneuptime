@@ -98,6 +98,7 @@ import ScheduledMaintenanceOwnerRuleEngineService from "./ScheduledMaintenanceOw
 import RunbookRuleEngineService from "./RunbookRuleEngineService";
 import { ScheduledMaintenanceFeedEventType } from "../../Models/DatabaseModels/ScheduledMaintenanceFeed";
 import SlackUtil from "../Utils/Workspace/Slack/Slack";
+import DiscordWebhook from "../Utils/Workspace/Discord/DiscordWebhook";
 import StatusPageSubscriberWebhookUtil from "../Utils/StatusPageSubscriberWebhook";
 import SubscriberMarkdownTemplateValues from "../Utils/StatusPage/SubscriberMarkdownTemplateValues";
 import { Gray500, Red500 } from "../../Types/BrandColors";
@@ -522,6 +523,16 @@ export class Service extends ProjectReferencesService<Model> {
               },
             ),
           ]);
+        const discordTemplate: StatusPageSubscriberNotificationTemplate | null =
+          await StatusPageSubscriberNotificationTemplateService.getTemplateForStatusPage(
+            {
+              statusPageId: statuspage.id!,
+              eventType:
+                StatusPageSubscriberNotificationEventType.SubscriberScheduledMaintenanceCreated,
+              notificationMethod:
+                StatusPageSubscriberNotificationMethod.Discord,
+            },
+          );
 
         /*
          * The dates the page's custom templates are filled with, in the
@@ -760,6 +771,50 @@ ${SubscriberMessageText.chatLinks(translator, { statusPageUrl: statusPageURL, un
                 SlackUtil.sendMessageToChannelViaIncomingWebhook({
                   url: subscriber.slackIncomingWebhookUrl,
                   text: SlackUtil.convertMarkdownToSlackRichText(slackMessage),
+                }).catch((err: Error) => {
+                  logger.error(err, {
+                    projectId: statuspage.projectId?.toString(),
+                  } as LogAttributes);
+                }),
+              );
+            }
+
+            if (subscriber.discordIncomingWebhookUrl) {
+              let discordMessage: string;
+
+              if (discordTemplate && discordTemplate.templateBody) {
+                // Use custom template
+                discordMessage =
+                  StatusPageSubscriberNotificationTemplateServiceClass.compileTemplate(
+                    discordTemplate.templateBody,
+                    markdownTemplateVariables,
+                  );
+              } else {
+                /*
+                 * The same plain values, escaped, around OneUptime's own words
+                 * and the date, in the subscriber's language.
+                 */
+                discordMessage = writeInLanguage(
+                  language,
+                  (translator: Translator): string => {
+                    return mdText`## 🔧 ${translator.translateTemplate(EVENT_SCHEDULED_TEXT.chatHeading, { title: event.title || "" })}
+
+${SubscriberMessageText.chatLine(translator, EVENT_SCHEDULED_TEXT.chatScheduledDate, OneUptimeDate.getDateAsUserFriendlyFormattedString(event.startsAt!))}
+
+${resourcesAffected ? SubscriberMessageText.chatLine(translator, SubscriberChatText.resourcesAffected, resourcesAffected) : ""}
+
+${SubscriberMessageText.chatLine(translator, SubscriberChatText.description, FeedMarkdown.asMarkdown(event.description || ""))}
+
+${SubscriberMessageText.chatLinks(translator, { statusPageUrl: statusPageURL, unsubscribeUrl: unsubscribeUrl })}`.toString();
+                  },
+                );
+              }
+
+              // send Discord notification here.
+              deliveries.push(
+                DiscordWebhook.sendOrThrow({
+                  url: subscriber.discordIncomingWebhookUrl,
+                  text: discordMessage,
                 }).catch((err: Error) => {
                   logger.error(err, {
                     projectId: statuspage.projectId?.toString(),

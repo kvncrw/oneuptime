@@ -847,6 +847,7 @@ export function readPageNotificationLogStatus(data: {
     case OnCallPageChannel.Slack:
     case OnCallPageChannel.MicrosoftTeams:
     case OnCallPageChannel.Mattermost:
+    case OnCallPageChannel.Discord:
       return {
         kind: NotificationLogKind.Workspace,
         status: WorkspaceNotificationStatus.Success,

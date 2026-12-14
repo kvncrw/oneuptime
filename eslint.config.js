@@ -75,6 +75,8 @@ export default tseslint.config(
       "packages/Common/Server/Utils/OpenAPISpecWorker.cjs", // The worker thread the App builds its OpenAPI spec in: a worker starts a fresh Node, which loads JavaScript, so plain CommonJS, outside the TypeScript project.
       "packages/App/Tests/Utils/Fixtures/*.cjs", // Worker threads the OpenAPI spec thread's tests start in its place: plain CommonJS, outside the TypeScript project.
       "Tests/Ops/openstack-e2e/whole-path-pages.cjs", // What the whole path's real pages look like, which whole-path.py runs with plain Node in Playwright's image: plain CommonJS, outside the TypeScript project.
+      "packages/E2E/Discord/Fixture/**/*.cjs", // Discord HTTPS fixture and local-stack helpers run as plain CommonJS outside the E2E TypeScript project.
+      "packages/E2E/CiWatch/Fixture/**/*.cjs", // GitHub and LLM fixtures for the CI watch suite, same shape as the Discord fixture.
       "**/tmp/",
       "**/temp/",
       "**/.tmp/",

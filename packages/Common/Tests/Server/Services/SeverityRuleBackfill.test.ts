@@ -150,6 +150,7 @@ const SMS_A: ObjectID = new ObjectID("user-sms-a");
 const PUSH_A: ObjectID = new ObjectID("user-push-a");
 const PUSH_B: ObjectID = new ObjectID("user-push-b");
 const SMS_C: ObjectID = new ObjectID("user-sms-c");
+const DISCORD_A: ObjectID = new ObjectID("user-discord-a");
 
 // The severities that existed when the responder configured their rules...
 const SEV_1: ObjectID = new ObjectID("incident-severity-1");
@@ -183,6 +184,7 @@ type RuleMethodColumn =
   | "userTelegramId"
   | "userSlackId"
   | "userMicrosoftTeamsId"
+  | "userDiscordId"
   | "userMattermostId"
   | "userWebhookId"
   | "customNotificationChannelId";
@@ -204,6 +206,7 @@ const METHOD_COLUMNS: Array<RuleMethodColumn> = [
   "userSlackId",
   "userMicrosoftTeamsId",
   "userMattermostId",
+  "userDiscordId",
   "userWebhookId",
   "customNotificationChannelId",
 ];
@@ -221,7 +224,7 @@ const ID_COLUMNS: Array<RuleIdColumn> = [
  * An in-memory stand-in for the UserNotificationRule table.
  *
  * Rows are real model instances, because that is what the job reads: it asks
- * rules for `.userId`, `.isOptOut`, `.notifyAfterMinutes` and the nine method
+ * rules for `.userId`, `.isOptOut`, `.notifyAfterMinutes` and the ten method
  * foreign keys, and hands `create` a model it built itself.
  * -------------------------------------------------------------------------
  */
@@ -271,6 +274,7 @@ interface RuleSpec {
   userCallId?: ObjectID | undefined;
   userPushId?: ObjectID | undefined;
   customNotificationChannelId?: ObjectID | undefined;
+  userDiscordId?: ObjectID | undefined;
   isOptOut?: boolean | undefined;
   pushNotificationLevel?: PushNotificationLevel | undefined;
   repeatEveryMinutes?: number | undefined;

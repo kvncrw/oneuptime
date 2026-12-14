@@ -6,14 +6,17 @@ import UserSlackService from "./UserSlackService";
 import UserMicrosoftTeamsService from "./UserMicrosoftTeamsService";
 import UserMattermostService from "./UserMattermostService";
 import CountBy from "../Types/Database/CountBy";
-import CreateBy from "../Types/Database/CreateBy";
 import DeleteBy from "../Types/Database/DeleteBy";
 import FindBy from "../Types/Database/FindBy";
 import Query from "../Types/Database/Query";
 import UpdateBy from "../Types/Database/UpdateBy";
 import { OnCreate, OnDelete, OnFind, OnUpdate } from "../Types/Database/Hooks";
+import CreateBy from "../Types/Database/CreateBy";
+import DeleteOneBy from "../Types/Database/DeleteOneBy";
+import ModelPermission from "../Types/Database/Permissions/Index";
+import DiscordBindingService from "./DiscordBindingService";
 import Model, {
-  SlackMiscData,
+  WorkspaceUserMiscData,
 } from "../../Models/DatabaseModels/WorkspaceUserAuthToken";
 import CaptureSpan from "../Utils/Telemetry/CaptureSpan";
 import QueryHelper from "../Types/Database/QueryHelper";
@@ -47,6 +50,60 @@ export class Service extends DatabaseService<Model> {
 
   public constructor() {
     super(Model);
+  }
+
+  public override async deleteOneBy(
+    deleteBy: DeleteOneBy<Model>,
+  ): Promise<number> {
+    return await this.deleteBy({ ...deleteBy, limit: 1, skip: 0 });
+  }
+
+  public override async deleteBy(deleteBy: DeleteBy<Model>): Promise<number> {
+    const query: Query<Model> =
+      await ModelPermission.checkDeleteQueryPermission(
+        Model,
+        deleteBy.query,
+        deleteBy.props,
+      );
+    const rows: Array<Model> = await this.findBy({
+      query,
+      select: { _id: true, projectId: true, workspaceType: true },
+      skip: deleteBy.skip,
+      limit: deleteBy.limit,
+      props: { isRoot: true },
+    });
+    const discord: Array<Model> = rows.filter((row: Model): boolean => {
+      return row.workspaceType === WorkspaceType.Discord;
+    });
+    if (discord.length === 0) {
+      return await super.deleteBy(deleteBy);
+    }
+    let count: number = 0;
+    for (const row of discord) {
+      if (row.projectId && row._id) {
+        count += await DiscordBindingService.disconnect({
+          projectId: row.projectId,
+          id: row._id,
+          user: true,
+        });
+      }
+    }
+    const otherIds: Array<ObjectID> = rows
+      .filter((row: Model): boolean => {
+        return row.workspaceType !== WorkspaceType.Discord;
+      })
+      .map((row: Model): ObjectID => {
+        return row.id!;
+      });
+    if (otherIds.length) {
+      count += await super.deleteBy({
+        ...deleteBy,
+        query: { _id: QueryHelper.any(otherIds) },
+        skip: 0,
+        limit: otherIds.length,
+      });
+    }
+    return count;
   }
 
   /*
@@ -283,8 +340,13 @@ export class Service extends DatabaseService<Model> {
     workspaceType: WorkspaceType;
     authToken: string;
     workspaceUserId: string;
-    miscData: SlackMiscData;
+    miscData: WorkspaceUserMiscData;
   }): Promise<void> {
+    if (data.workspaceType === WorkspaceType.Discord) {
+      throw new BadDataException(
+        "Use the verified Discord binding flow to link Discord accounts.",
+      );
+    }
     let userAuth: Model | null = await this.findOneBy({
       query: {
         projectId: data.projectId,

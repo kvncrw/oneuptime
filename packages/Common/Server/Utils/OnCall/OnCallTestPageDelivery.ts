@@ -438,11 +438,16 @@ export default class OnCallTestPageDelivery {
       channel:
         | OnCallPageChannel.Slack
         | OnCallPageChannel.MicrosoftTeams
-        | OnCallPageChannel.Mattermost;
+        | OnCallPageChannel.Mattermost
+        | OnCallPageChannel.Discord;
       methodId: ObjectID | undefined;
       workspaceUserId: string | undefined;
       isVerified: boolean | undefined;
-      methodColumn: "userSlackId" | "userMicrosoftTeamsId" | "userMattermostId";
+      methodColumn:
+        | "userSlackId"
+        | "userMicrosoftTeamsId"
+        | "userMattermostId"
+        | "userDiscordId";
     }> = [
       {
         workspaceType: WorkspaceType.Slack,
@@ -467,6 +472,14 @@ export default class OnCallTestPageDelivery {
         workspaceUserId: rule.userMattermost?.mattermostUserId,
         isVerified: rule.userMattermost?.isVerified,
         methodColumn: "userMattermostId",
+      },
+      {
+        workspaceType: WorkspaceType.Discord,
+        channel: OnCallPageChannel.Discord,
+        methodId: rule.userDiscord?.id || undefined,
+        workspaceUserId: rule.userDiscord?.discordUserId,
+        isVerified: rule.userDiscord?.isVerified,
+        methodColumn: "userDiscordId",
       },
     ];
 

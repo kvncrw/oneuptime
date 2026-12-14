@@ -189,6 +189,12 @@ const CHANNELS: ReadonlyArray<ChannelDef> = [
     workspaceType: WorkspaceType.Mattermost,
   },
   {
+    key: "alertByDiscord",
+    label: "Discord",
+    icon: IconProp.Chat,
+    color: Indigo500,
+  },
+  {
     key: "alertByWebhook",
     label: "Webhook",
     icon: IconProp.Webhook,

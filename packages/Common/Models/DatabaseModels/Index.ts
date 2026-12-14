@@ -140,6 +140,7 @@ import MessageQueueOwnerTeam from "./MessageQueueOwnerTeam";
 import MessageQueueOwnerUser from "./MessageQueueOwnerUser";
 import MessageQueueLabelRule from "./MessageQueueLabelRule";
 import MessageQueueOwnerRule from "./MessageQueueOwnerRule";
+import DiscordResourceThread from "./DiscordResourceThread";
 import RumApplication from "./RumApplication";
 import RumApplicationOwnerTeam from "./RumApplicationOwnerTeam";
 import RumApplicationOwnerUser from "./RumApplicationOwnerUser";
@@ -324,6 +325,9 @@ import MetricPipelineRule from "./MetricPipelineRule";
 import LlmCostBudget from "./LlmCostBudget";
 import LlmModelPrice from "./LlmModelPrice";
 import LlmObservabilityConnection from "./LlmObservabilityConnection";
+import CiWatchConfig from "./CiWatchConfig";
+import CiWorkflow from "./CiWorkflow";
+import CiWorkflowEvent from "./CiWorkflowEvent";
 import MetricRecordingRule from "./MetricRecordingRule";
 import TracePipeline from "./TracePipeline";
 import TracePipelineProcessor from "./TracePipelineProcessor";
@@ -515,6 +519,7 @@ import UserPush from "./UserPush";
 import UserWhatsApp from "./UserWhatsApp";
 import UserTelegram from "./UserTelegram";
 import UserSlack from "./UserSlack";
+import UserDiscord from "./UserDiscord";
 import UserMicrosoftTeams from "./UserMicrosoftTeams";
 import UserMattermost from "./UserMattermost";
 import UserWebhook from "./UserWebhook";
@@ -719,6 +724,7 @@ import IncidentVideoCall from "./IncidentVideoCall";
 import AlertVideoCall from "./AlertVideoCall";
 import WorkspaceNotificationSummary from "./WorkspaceNotificationSummary";
 import WorkspaceUserGroup from "./WorkspaceUserGroup";
+import DiscordInteractionReceipt from "./DiscordInteractionReceipt";
 
 import OnCallDutyPolicyUserOverride from "./OnCallDutyPolicyUserOverride";
 import MonitorFeed from "./MonitorFeed";
@@ -760,6 +766,7 @@ const AllModelTypes: Array<{
   User,
   WorkspaceUserAuthToken,
   WorkspaceProjectAuthToken,
+  DiscordInteractionReceipt,
   Probe,
   Project,
   EmailVerificationToken,
@@ -876,6 +883,9 @@ const AllModelTypes: Array<{
   LlmCostBudget,
   LlmModelPrice,
   LlmObservabilityConnection,
+  CiWatchConfig,
+  CiWorkflow,
+  CiWorkflowEvent,
   MetricRecordingRule,
   TracePipeline,
   TracePipelineProcessor,
@@ -1166,6 +1176,7 @@ const AllModelTypes: Array<{
   UserWhatsApp,
   UserTelegram,
   UserSlack,
+  UserDiscord,
   UserMicrosoftTeams,
   UserMattermost,
   UserWebhook,
@@ -1496,6 +1507,7 @@ const AllModelTypes: Array<{
   MessageQueueOwnerUser,
   MessageQueueLabelRule,
   MessageQueueOwnerRule,
+  DiscordResourceThread,
   RumApplication,
   RumApplicationOwnerTeam,
   RumApplicationOwnerUser,

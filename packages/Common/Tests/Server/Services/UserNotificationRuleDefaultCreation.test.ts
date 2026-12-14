@@ -22,7 +22,7 @@ import { afterEach, beforeEach, describe, expect, test } from "@jest/globals";
  * Everything about "will this person actually be paged?" starts here. When a
  * user joins a project (TeamMemberService), verifies a phone / push / e-mail
  * / Telegram / WhatsApp / webhook identity (the UserXxxAPI verify endpoints),
- * or links a Slack / Microsoft Teams account (born verified from the OAuth
+ * or links a Slack / Microsoft Teams / Discord account (born verified from the OAuth
  * workspace link), UserNotificationRuleService seeds a set of notification
  * rules for them. If the
  * seeding is wrong — a severity skipped, a rule type missed, a delay that is not
@@ -106,6 +106,7 @@ type ChannelColumn =
   | "userSlackId"
   | "userMicrosoftTeamsId"
   | "userMattermostId"
+  | "userDiscordId"
   | "userWebhookId"
   | "userPushId";
 
@@ -118,6 +119,7 @@ const ALL_CHANNELS: Array<ChannelColumn> = [
   "userSlackId",
   "userMicrosoftTeamsId",
   "userMattermostId",
+  "userDiscordId",
   "userWebhookId",
   "userPushId",
 ];

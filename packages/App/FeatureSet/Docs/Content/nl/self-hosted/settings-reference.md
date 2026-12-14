@@ -965,6 +965,10 @@ Op Kubernetes wordt een instelling die voor verschillende delen van OneUptime an
 | `SLACK_APP_CLIENT_ID` | Connect OneUptime with Slack App | text |  | `slackApp.clientId` | npm start / helm upgrade |
 | `SLACK_APP_CLIENT_SECRET` |  | a secret |  | `slackApp.clientSecret` | npm start / helm upgrade |
 | `SLACK_APP_SIGNING_SECRET` |  | a secret |  | `slackApp.signingSecret` | npm start / helm upgrade |
+| `DISCORD_APP_CLIENT_ID` |  | text |  | `discordApp.clientId` | npm start / helm upgrade |
+| `DISCORD_APP_CLIENT_SECRET` |  | a secret |  | `discordApp.clientSecret` | npm start / helm upgrade |
+| `DISCORD_BOT_TOKEN` |  | a secret |  | `discordApp.botToken` | npm start / helm upgrade |
+| `DISCORD_APP_PUBLIC_KEY` |  | a secret |  | `discordApp.publicKey` | npm start / helm upgrade |
 | `MICROSOFT_TEAMS_APP_CLIENT_ID` | Microsoft Teams. | text |  | `microsoftTeamsApp.clientId` | npm start / helm upgrade |
 | `MICROSOFT_TEAMS_APP_CLIENT_SECRET` |  | a secret |  | `microsoftTeamsApp.clientSecret` | npm start / helm upgrade |
 | `MICROSOFT_TEAMS_APP_TENANT_ID` |  | text |  | `microsoftTeamsApp.tenantId` | npm start / helm upgrade |

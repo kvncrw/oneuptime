@@ -1155,6 +1155,7 @@ export const AI_ACTION_CHANNEL_TERMS: Readonly<
   [OnCallPageChannel.Slack]: translationKey("Slack"),
   [OnCallPageChannel.MicrosoftTeams]: translationKey("Microsoft Teams"),
   [OnCallPageChannel.Mattermost]: translationKey("Mattermost"),
+  [OnCallPageChannel.Discord]: translationKey("Discord"),
   [OnCallPageChannel.Webhook]: translationKey("Webhook"),
   [OnCallPageChannel.CustomChannel]: translationKey("Custom channel"),
 };

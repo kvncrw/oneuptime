@@ -86,6 +86,7 @@ export enum NotificationDeliveryChannel {
   Slack = "slack",
   MicrosoftTeams = "microsoft_teams",
   Mattermost = "mattermost",
+  Discord = "discord",
   Matrix = "matrix",
   CustomChannel = "custom_channel",
 }
@@ -128,6 +129,7 @@ export enum NotificationDeliveryProvider {
   Slack = "slack",
   MicrosoftTeams = "microsoft_teams",
   Mattermost = "mattermost",
+  Discord = "discord",
   Matrix = "matrix",
   Webhook = "webhook",
   CustomChannel = "custom_channel",
@@ -1076,6 +1078,7 @@ const DELIVERY_CHANNEL_OF_ON_CALL_PAGE_CHANNEL: Record<
   [OnCallPageChannel.MicrosoftTeams]:
     NotificationDeliveryChannel.MicrosoftTeams,
   [OnCallPageChannel.Mattermost]: NotificationDeliveryChannel.Mattermost,
+  [OnCallPageChannel.Discord]: NotificationDeliveryChannel.Discord,
   [OnCallPageChannel.Webhook]: NotificationDeliveryChannel.Webhook,
   [OnCallPageChannel.CustomChannel]: NotificationDeliveryChannel.CustomChannel,
 };
@@ -1141,6 +1144,8 @@ const LEDGER_CHANNEL_OF_DELIVERY_CHANNEL: Record<
     NotificationDeliveryLedgerChannel.MicrosoftTeams,
   [NotificationDeliveryChannel.Mattermost]:
     NotificationDeliveryLedgerChannel.Mattermost,
+  [NotificationDeliveryChannel.Discord]:
+    NotificationDeliveryLedgerChannel.Discord,
   [NotificationDeliveryChannel.Matrix]:
     NotificationDeliveryLedgerChannel.Matrix,
   [NotificationDeliveryChannel.CustomChannel]:

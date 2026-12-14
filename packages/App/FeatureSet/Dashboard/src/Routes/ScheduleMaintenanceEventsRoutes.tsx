@@ -28,6 +28,7 @@ import ScheduledMaintenanceEventViewRunbooks from "../Pages/ScheduledMaintenance
 import ScheduledMaintenanceEventViewAuditLogs from "../Pages/ScheduledMaintenanceEvents/View/AuditLogs";
 
 import ScheduledMaintenanceEventsWorkspaceConnectionSlack from "../Pages/ScheduledMaintenanceEvents/WorkspaceConnectionSlack";
+import ScheduledMaintenanceWorkspaceConnectionDiscord from "../Pages/ScheduledMaintenanceEvents/WorkspaceConnectionDiscord";
 
 import ScheduledMaintenanceEventsViewSettings from "../Pages/ScheduledMaintenanceEvents/View/Settings";
 
@@ -212,6 +213,25 @@ const ScheduledMaintenanceEventsRoutes: FunctionComponent<ComponentProps> = (
         <PageRoute
           path={
             ScheduledMaintenanceEventsRoutePath[
+              PageMap.SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_DISCORD
+            ] || ""
+          }
+          element={
+            <ScheduledMaintenanceWorkspaceConnectionDiscord
+              {...props}
+              pageRoute={
+                RouteMap[
+                  PageMap
+                    .SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_DISCORD
+                ] as Route
+              }
+            />
+          }
+        />
+
+        <PageRoute
+          path={
+            ScheduledMaintenanceEventsRoutePath[
               PageMap
                 .SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_MATTERMOST
             ] || ""
@@ -267,6 +287,9 @@ const ScheduledMaintenanceEventsRoutes: FunctionComponent<ComponentProps> = (
               }
               matrixPage={
                 PageMap.SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_MATRIX
+              }
+              discordPage={
+                PageMap.SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_DISCORD
               }
             />
           }

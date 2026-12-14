@@ -445,6 +445,10 @@ export function getWhoWasToldChannel(
         return OnCallPageChannel.Mattermost;
       }
 
+      if (row.workspaceType === WorkspaceType.Discord) {
+        return OnCallPageChannel.Discord;
+      }
+
       return OnCallPageChannel.Slack;
   }
 }

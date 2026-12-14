@@ -33,6 +33,7 @@ export const NOTIFIED_VIA_CHANNEL_LABELS: Record<OnCallPageChannel, string> = {
   [OnCallPageChannel.Slack]: translationKey("Slack"),
   [OnCallPageChannel.MicrosoftTeams]: translationKey("Microsoft Teams"),
   [OnCallPageChannel.Mattermost]: translationKey("Mattermost"),
+  [OnCallPageChannel.Discord]: translationKey("Discord"),
   [OnCallPageChannel.Webhook]: translationKey("Webhook"),
   [OnCallPageChannel.CustomChannel]: translationKey("Custom Channel"),
 };
@@ -51,6 +52,7 @@ export const NOTIFIED_VIA_CHANNEL_ICONS: Record<OnCallPageChannel, IconProp> = {
   [OnCallPageChannel.Slack]: IconProp.Slack,
   [OnCallPageChannel.MicrosoftTeams]: IconProp.MicrosoftTeams,
   [OnCallPageChannel.Mattermost]: IconProp.Mattermost,
+  [OnCallPageChannel.Discord]: IconProp.Discord,
   [OnCallPageChannel.Webhook]: IconProp.Webhook,
   [OnCallPageChannel.CustomChannel]: IconProp.Notification,
 };

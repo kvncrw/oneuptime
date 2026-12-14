@@ -2,12 +2,15 @@ import { getWorkspaceMessageSentMessage } from "../../Types/OnCallDutyPolicy/OnC
 import BaseService from "./BaseService";
 import WorkspaceNotificationLogService from "./WorkspaceNotificationLogService";
 import WorkspaceProjectAuthTokenService from "./WorkspaceProjectAuthTokenService";
+import WorkspaceUserAuthTokenService from "./WorkspaceUserAuthTokenService";
 import SlackUtil from "../Utils/Workspace/Slack/Slack";
 import MicrosoftTeamsUtil from "../Utils/Workspace/MicrosoftTeams/MicrosoftTeams";
 import MattermostUtil from "../Utils/Workspace/Mattermost/Mattermost";
 import MatrixUtil from "../Utils/Workspace/Matrix/Matrix";
 import WorkspaceNotificationText from "../Utils/Workspace/WorkspaceNotificationText";
 import { WorkspaceDirectMessageLocation } from "../Utils/Workspace/WorkspaceBase";
+import DiscordUtil from "../Utils/Workspace/Discord/Discord";
+import { DiscordAPIError } from "../Utils/Workspace/Discord/DiscordClient";
 import logger from "../Utils/Logger";
 import SharedReads from "../Utils/SharedReads";
 import BlockedProjectNotifications from "../Utils/Notification/BlockedProjectNotifications";
@@ -25,6 +28,7 @@ import {
   getDeliveryProviderOfWorkspace,
 } from "../Utils/Workspace/WorkspaceDeliveryMetrics";
 import WorkspaceProjectAuthToken from "../../Models/DatabaseModels/WorkspaceProjectAuthToken";
+import WorkspaceUserAuthToken from "../../Models/DatabaseModels/WorkspaceUserAuthToken";
 import BadDataException from "../../Types/Exception/BadDataException";
 import ObjectID from "../../Types/ObjectID";
 import {
@@ -87,6 +91,7 @@ export interface SendWorkspaceDirectMessageOptions {
   notificationText?: string | undefined;
   /* Short plain-text form of the message, stored on the workspace log row. */
   messageSummary?: string | undefined;
+  /* Required for Discord, whose sends re-check this user's live link. */
   userId?: ObjectID | undefined;
   /*
    * When set, the on-call timeline row is flipped to Sent / Error after the
@@ -225,6 +230,30 @@ export class WorkspaceUserNotificationService extends BaseService {
           workspaceUserId: options.workspaceUserId,
           messageBlocks: options.messageBlocks,
         });
+      } else if (options.workspaceType === WorkspaceType.Discord) {
+        await this.assertDiscordLinkStillMatches(options);
+
+        try {
+          await DiscordUtil.sendDirectMessageToUser({
+            authToken: projectAuth.authToken,
+            workspaceUserId: options.workspaceUserId,
+            messageBlocks: options.messageBlocks,
+          });
+        } catch (error) {
+          /*
+           * Discord answers 403 (code 50007) when the person blocks direct
+           * messages from server members or no longer shares a server with
+           * the bot. DiscordAPIError keeps only the status, so name the
+           * likely causes instead of surfacing a bare HTTP code.
+           */
+          if (error instanceof DiscordAPIError && error.statusCode === 403) {
+            throw new BadDataException(
+              "Discord refused the direct message (HTTP 403). The account may block direct messages from server members, or may no longer be in the connected Discord server.",
+            );
+          }
+
+          throw error;
+        }
       } else {
         throw new BadDataException(
           `Direct messages are not supported for workspace type ${options.workspaceType}.`,
@@ -330,6 +359,39 @@ export class WorkspaceUserNotificationService extends BaseService {
 
     if (sendError) {
       throw sendError;
+    }
+  }
+
+  /*
+   * A UserDiscord row stores the Discord user id captured when it was added.
+   * Discord account links are tombstoned or relinked in place by raw writes
+   * that fire no hook, so a stale method must page nobody rather than the
+   * previous account: the live link has to name the same Discord user.
+   */
+  private async assertDiscordLinkStillMatches(
+    options: SendWorkspaceDirectMessageOptions,
+  ): Promise<void> {
+    const staleMessage: string =
+      "This Discord method no longer matches your linked Discord account. Remove it and add it again from User Settings > Notification Methods.";
+
+    if (!options.userId) {
+      throw new BadDataException(staleMessage);
+    }
+
+    const link: WorkspaceUserAuthToken | null =
+      await WorkspaceUserAuthTokenService.getUserAuth({
+        projectId: options.projectId,
+        userId: options.userId,
+        workspaceType: WorkspaceType.Discord,
+      });
+
+    if (
+      !link ||
+      link.deletedAt ||
+      !link.authToken ||
+      link.workspaceUserId !== options.workspaceUserId
+    ) {
+      throw new BadDataException(staleMessage);
     }
   }
 }

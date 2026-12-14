@@ -132,6 +132,7 @@ export default class RepairEpisodeNotificationRuleSeverity extends DataMigration
             userSlackId: true,
             userMicrosoftTeamsId: true,
             userMattermostId: true,
+            userDiscordId: true,
             userWebhookId: true,
           },
           sort: {
@@ -351,6 +352,10 @@ export default class RepairEpisodeNotificationRuleSeverity extends DataMigration
 
     if (rule.userMattermostId) {
       columns.userMattermostId = rule.userMattermostId;
+    }
+
+    if (rule.userDiscordId) {
+      columns.userDiscordId = rule.userDiscordId;
     }
 
     if (rule.userWebhookId) {

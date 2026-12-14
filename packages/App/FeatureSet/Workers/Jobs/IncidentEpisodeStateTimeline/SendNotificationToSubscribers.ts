@@ -45,6 +45,7 @@ import IncidentEpisodeFeedService from "Common/Server/Services/IncidentEpisodeFe
 import { IncidentEpisodeFeedEventType } from "Common/Models/DatabaseModels/IncidentEpisodeFeed";
 import { Blue500, Red500, Yellow500 } from "Common/Types/BrandColors";
 import SlackUtil from "Common/Server/Utils/Workspace/Slack/Slack";
+import DiscordWebhook from "Common/Server/Utils/Workspace/Discord/DiscordWebhook";
 import MicrosoftTeamsUtil from "Common/Server/Utils/Workspace/MicrosoftTeams/MicrosoftTeams";
 import StatusPageSubscriberWebhookUtil from "Common/Server/Utils/StatusPageSubscriberWebhook";
 import StatusPageResourceUtil from "Common/Server/Utils/StatusPageResource";
@@ -553,6 +554,16 @@ RunCron(
                   },
                 ),
               ]);
+              const discordTemplate: StatusPageSubscriberNotificationTemplate | null =
+                await StatusPageSubscriberNotificationTemplateService.getTemplateForStatusPage(
+                  {
+                    statusPageId: statuspage.id!,
+                    eventType:
+                      StatusPageSubscriberNotificationEventType.SubscriberEpisodeStateChanged,
+                    notificationMethod:
+                      StatusPageSubscriberNotificationMethod.Discord,
+                  },
+                );
 
               /*
                * The HTML list (escaped names, "<br/>" between groups) is only for
@@ -1059,6 +1070,57 @@ RunCron(
                     });
                     logger.debug(
                       `Slack notification sent to subscriber ${subscriber._id} for episode state timeline ${episodeStateTimeline.id}.`,
+                      {
+                        projectId: episode.projectId?.toString(),
+                        incidentEpisodeId: episode.id?.toString(),
+                      },
+                    );
+                  }
+
+                  if (subscriber.discordIncomingWebhookUrl) {
+                    const discordIncomingWebhookUrl: URL =
+                      subscriber.discordIncomingWebhookUrl;
+                    let discordTitle: string;
+                    if (discordTemplate?.templateBody) {
+                      // Use custom template
+                      discordTitle =
+                        StatusPageSubscriberNotificationTemplateServiceClass.compileTemplate(
+                          discordTemplate.templateBody,
+                          subscriberMarkdownTemplateVariables,
+                        );
+                    } else {
+                      // OneUptime's own words, in the subscriber's language.
+                      discordTitle = writeInLanguage(
+                        language,
+                        (translator: Translator): string => {
+                          return SubscriberMessageText.incidentStateChangeChatMessage(
+                            translator,
+                            {
+                              title: episode.title,
+                              resourcesAffected: resourcesAffectedPlainText,
+                              severityName: episode.incidentSeverity?.name,
+                              stateName: episodeStateName,
+                              statusPageUrl: statusPageURL,
+                              unsubscribeUrl: unsubscribeUrl,
+                            },
+                          );
+                        },
+                      );
+                    }
+
+                    await deliveryRecord.deliver({
+                      statusPage: statuspage,
+                      method: StatusPageSubscriberNotificationMethod.Discord,
+                      logAttributes: logAttributes,
+                      send: () => {
+                        return DiscordWebhook.sendOrThrow({
+                          url: discordIncomingWebhookUrl,
+                          text: discordTitle,
+                        });
+                      },
+                    });
+                    logger.debug(
+                      `Discord notification sent to subscriber ${subscriber._id} for episode state timeline ${episodeStateTimeline.id}.`,
                       {
                         projectId: episode.projectId?.toString(),
                         incidentEpisodeId: episode.id?.toString(),

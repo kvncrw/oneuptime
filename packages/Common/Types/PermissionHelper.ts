@@ -6853,6 +6853,23 @@ export class PermissionHelper {
         group: PermissionGroup.Telemetry,
       },
 
+      {
+        permission: Permission.ReadCiWatch,
+        title: "Read CI Watch",
+        isAssignableToTenant: true,
+        isAccessControlPermission: false,
+        isRolePermission: false,
+        group: PermissionGroup.AIAgent,
+      },
+      {
+        permission: Permission.EditCiWatch,
+        title: "Edit CI Watch",
+        isAssignableToTenant: true,
+        isAccessControlPermission: false,
+        isRolePermission: false,
+        group: PermissionGroup.AIAgent,
+      },
+
       // Metric Recording Rule Permissions (derived metrics)
       {
         permission: Permission.CreateProjectMetricRecordingRule,

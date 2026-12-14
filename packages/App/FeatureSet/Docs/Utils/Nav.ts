@@ -752,6 +752,10 @@ const DocsNav: NavGroup[] = [
       },
       // Querying metrics with PromQL, and reading them from Grafana (#6796).
       {
+        title: "CI Watch",
+        url: "/docs/integrations/ci-watch",
+      },
+      {
         title: "PromQL",
         url: "/docs/telemetry/promql",
       },
@@ -1892,6 +1896,10 @@ const DocsNav: NavGroup[] = [
     title: "Self Hosted",
     section: "Self-Hosting",
     links: [
+      {
+        title: "Discord Integration",
+        url: "/docs/self-hosted/discord-integration",
+      },
       {
         title: "Slack Integration",
         url: "/docs/self-hosted/slack-integration",

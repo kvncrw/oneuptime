@@ -163,6 +163,7 @@ export const WORKSPACE_HOME_TEXT: {
     [WorkspaceType.MicrosoftTeams]: "Connect Microsoft Teams account",
     [WorkspaceType.Mattermost]: "Connect Mattermost account",
     [WorkspaceType.Matrix]: "Connect Matrix account",
+    [WorkspaceType.Discord]: "Connect Discord account",
   },
   switchProject: "Switch project",
   switchButton: "Switch",
@@ -175,6 +176,7 @@ const WORKSPACE_NAMES: Record<WorkspaceType, string> = {
   [WorkspaceType.MicrosoftTeams]: "Microsoft Teams",
   [WorkspaceType.Mattermost]: "Mattermost",
   [WorkspaceType.Matrix]: "Matrix",
+  [WorkspaceType.Discord]: "Discord",
 };
 
 /*

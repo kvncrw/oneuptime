@@ -3423,6 +3423,54 @@ to `default`, and would render as unset - a relay again where billing is on.
   <release>-integrations when the values set it (#12865), else is the empty
   value it always was.
 */}}
+- name: DISCORD_APP_CLIENT_ID
+  {{- if $.Values.discordApp.existingSecret }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ $.Values.discordApp.existingSecret.name | quote }}
+      key: {{ $.Values.discordApp.existingSecret.clientIdKey | quote }}
+  {{- else }}
+  value: {{ include "oneuptime.envValue" $.Values.discordApp.clientId }}
+  {{- end }}
+
+- name: DISCORD_APP_CLIENT_SECRET
+  {{- if $.Values.discordApp.existingSecret }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ $.Values.discordApp.existingSecret.name | quote }}
+      key: {{ $.Values.discordApp.existingSecret.clientSecretKey | quote }}
+  {{- else }}
+  {{- with include "oneuptime.integrations.valueFrom" (dict "Inline" $integrations "Release" $.Release "Name" "DISCORD_APP_CLIENT_SECRET" "Optional" $.IntegrationsOptional) }}
+  {{- . | nindent 2 }}
+  {{- else }}
+  value: {{ include "oneuptime.envValue" $.Values.discordApp.clientSecret }}
+  {{- end }}
+  {{- end }}
+
+- name: DISCORD_BOT_TOKEN
+  {{- if $.Values.discordApp.existingSecret }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ $.Values.discordApp.existingSecret.name | quote }}
+      key: {{ $.Values.discordApp.existingSecret.botTokenKey | quote }}
+  {{- else }}
+  {{- with include "oneuptime.integrations.valueFrom" (dict "Inline" $integrations "Release" $.Release "Name" "DISCORD_BOT_TOKEN" "Optional" $.IntegrationsOptional) }}
+  {{- . | nindent 2 }}
+  {{- else }}
+  value: {{ include "oneuptime.envValue" $.Values.discordApp.botToken }}
+  {{- end }}
+  {{- end }}
+
+- name: DISCORD_APP_PUBLIC_KEY
+  {{- if $.Values.discordApp.existingSecret }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ $.Values.discordApp.existingSecret.name | quote }}
+      key: {{ $.Values.discordApp.existingSecret.publicKeyKey | quote }}
+  {{- else }}
+  value: {{ include "oneuptime.envValue" $.Values.discordApp.publicKey }}
+  {{- end }}
+
 - name: SLACK_APP_CLIENT_SECRET
   {{- if $.Values.slackApp.existingSecret }}
   valueFrom:

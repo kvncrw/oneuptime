@@ -34,6 +34,7 @@ const DashboardSideMenu: FunctionComponent<ComponentProps> = (
       microsoftTeams: PageMap.INCIDENTS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS,
       mattermost: PageMap.INCIDENTS_WORKSPACE_CONNECTION_MATTERMOST,
       matrix: PageMap.INCIDENTS_WORKSPACE_CONNECTION_MATRIX,
+      discord: PageMap.INCIDENTS_WORKSPACE_CONNECTION_DISCORD,
       connect: PageMap.INCIDENTS_WORKSPACE_CONNECTIONS,
     });
 
@@ -174,6 +175,15 @@ const DashboardSideMenu: FunctionComponent<ComponentProps> = (
             ),
           },
           icon: IconProp.Settings,
+        },
+        {
+          link: {
+            title: "Discord",
+            to: RouteUtil.populateRouteParams(
+              RouteMap[PageMap.INCIDENTS_WORKSPACE_CONNECTION_DISCORD] as Route,
+            ),
+          },
+          icon: IconProp.Hashtag,
         },
       ],
     },

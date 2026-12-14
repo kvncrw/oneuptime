@@ -37,6 +37,7 @@ const DashboardSideMenu: () => JSX.Element = (): ReactElement => {
       microsoftTeams: PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_MICROSOFT_TEAMS,
       mattermost: PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_MATTERMOST,
       matrix: PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_MATRIX,
+      discord: PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD,
       connect: PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTIONS,
     });
 
@@ -206,6 +207,17 @@ const DashboardSideMenu: () => JSX.Element = (): ReactElement => {
             ),
           },
           icon: IconProp.Clock,
+        },
+        {
+          link: {
+            title: "Discord",
+            to: RouteUtil.populateRouteParams(
+              RouteMap[
+                PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD
+              ] as Route,
+            ),
+          },
+          icon: IconProp.Hashtag,
         },
       ],
     },

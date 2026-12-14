@@ -154,6 +154,7 @@ function emptyModels(): NotificationMethodModels {
     userSlacks: [],
     userMicrosoftTeamsAccounts: [],
     userMattermostAccounts: [],
+    userDiscords: [],
     userWebhooks: [],
   };
 }
@@ -201,6 +202,7 @@ describe("NotificationMethodUtil.getSelectForNotificationMethods", () => {
       [
         "customNotificationChannel",
         "userCall",
+        "userDiscord",
         "userEmail",
         "userMattermost",
         "userMicrosoftTeams",
@@ -244,6 +246,7 @@ describe("NotificationMethodUtil.getSelectForNotificationMethods", () => {
       mattermostUserName: true,
       mattermostUserId: true,
     });
+    expect(select["userDiscord"]).toEqual({ discordUserName: true });
   });
 
   test("selects ONLY name for a webhook — never the credential-bearing URL or secret", () => {
@@ -475,6 +478,24 @@ describe("NotificationMethodUtil.getDisplayItems", () => {
     ]);
   });
 
+  test("renders a Discord line with the display name", () => {
+    const items: Array<NotificationMethodDisplayItem> =
+      NotificationMethodUtil.getDisplayItems(
+        reader({ userDiscord: { discordUserName: "alice.discord" } }),
+      );
+
+    expect(items).toEqual([{ title: "Discord", value: "alice.discord" }]);
+  });
+
+  test("never renders the Discord user id, even when the relation carries it", () => {
+    const items: Array<NotificationMethodDisplayItem> =
+      NotificationMethodUtil.getDisplayItems(
+        reader({ userDiscord: { discordUserId: "412345678901234567" } }),
+      );
+
+    expect(items).toEqual([]);
+  });
+
   test("ignores a relation whose value is not an object", () => {
     expect(
       NotificationMethodUtil.getDisplayItems(
@@ -597,6 +618,22 @@ describe("NotificationMethodUtil.getLabel", () => {
     );
   });
 
+  /*
+   * A Discord user id is not a display value: the display name is what the
+   * user recognises, and the id is withheld from other members server-side.
+   */
+  test("labels a Discord method by display name, then Unknown Account, never the Discord user id", () => {
+    expect(
+      NotificationMethodUtil.getLabel(discord(ID.a, "alice.discord")),
+    ).toBe("Discord: alice.discord");
+
+    const nameless: string = NotificationMethodUtil.getLabel(
+      discord(ID.b, undefined, "412345678901234567"),
+    );
+    expect(nameless).toBe("Discord: Unknown Account");
+    expect(nameless).not.toContain("412345678901234567");
+  });
+
   test("labels call, sms, whatsapp with the phone number and their prefix", () => {
     expect(NotificationMethodUtil.getLabel(call(ID.a, "+15555550100"))).toBe(
       "Call: +15555550100",
@@ -648,6 +685,7 @@ describe("NotificationMethodUtil.getDropdownOptions", () => {
       userSlacks: [slack(ID.h, "alice")],
       userMicrosoftTeamsAccounts: [microsoftTeams(ID.i, "Alice Example")],
       userMattermostAccounts: [mattermost(ID.j, "alice")],
+      userDiscords: [discord(ID.j, "alice.discord")],
       userWebhooks: [webhook(ID.g, "Hook")],
     };
 
@@ -667,6 +705,7 @@ describe("NotificationMethodUtil.getDropdownOptions", () => {
       "Slack: alice",
       "Microsoft Teams: Alice Example",
       "Mattermost: alice",
+      "Discord: alice.discord",
       "Webhook: Hook",
     ]);
   });
@@ -720,6 +759,7 @@ describe("NotificationMethodUtil.setSelectedMethodOnRule", () => {
       userSlacks: [slack(ID.h, "alice")],
       userMicrosoftTeamsAccounts: [microsoftTeams(ID.i, "Alice Example")],
       userMattermostAccounts: [mattermost(ID.j, "alice")],
+      userDiscords: [discord(ID.j, "alice.discord")],
       userWebhooks: [webhook(ID.g, "Hook")],
     };
   }
@@ -747,6 +787,7 @@ describe("NotificationMethodUtil.setSelectedMethodOnRule", () => {
     expect(rule.userSlackId).toBeUndefined();
     expect(rule.userMicrosoftTeamsId).toBeUndefined();
     expect(rule.userMattermostId).toBeUndefined();
+    expect(rule.userDiscordId).toBeUndefined();
   });
 
   test("maps each method type to its own foreign key", () => {
@@ -760,6 +801,7 @@ describe("NotificationMethodUtil.setSelectedMethodOnRule", () => {
       { id: ID.h, key: "userSlackId" },
       { id: ID.i, key: "userMicrosoftTeamsId" },
       { id: ID.j, key: "userMattermostId" },
+      { id: ID.j, key: "userDiscordId" },
       { id: ID.g, key: "userWebhookId" },
     ];
 

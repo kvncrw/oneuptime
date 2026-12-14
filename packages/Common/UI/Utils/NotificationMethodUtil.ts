@@ -3,6 +3,7 @@ import Select from "../../Types/BaseDatabase/Select";
 import BaseModel from "../../Models/DatabaseModels/DatabaseBaseModel/DatabaseBaseModel";
 import CustomNotificationChannel from "../../Models/DatabaseModels/CustomNotificationChannel";
 import UserCall from "../../Models/DatabaseModels/UserCall";
+import UserDiscord from "../../Models/DatabaseModels/UserDiscord";
 import UserEmail from "../../Models/DatabaseModels/UserEmail";
 import UserNotificationRule from "../../Models/DatabaseModels/UserNotificationRule";
 import UserPush from "../../Models/DatabaseModels/UserPush";
@@ -53,6 +54,7 @@ export interface NotificationMethodModels {
   userSlacks: Array<UserSlack>;
   userMicrosoftTeamsAccounts: Array<UserMicrosoftTeams>;
   userMattermostAccounts: Array<UserMattermost>;
+  userDiscords: Array<UserDiscord>;
   userWebhooks: Array<UserWebhook>;
   /*
    * The custom channels that are on (CustomNotificationChannel): everybody's,
@@ -94,6 +96,7 @@ export const NOTIFICATION_METHOD_NAMES: Readonly<
   [OnCallPageChannel.Slack]: translationKey("Slack"),
   [OnCallPageChannel.MicrosoftTeams]: translationKey("Microsoft Teams"),
   [OnCallPageChannel.Mattermost]: translationKey("Mattermost"),
+  [OnCallPageChannel.Discord]: translationKey("Discord"),
   [OnCallPageChannel.Webhook]: translationKey("Webhook"),
   [OnCallPageChannel.CustomChannel]: translationKey("Custom channel"),
 };
@@ -186,6 +189,16 @@ const NOTIFICATION_METHOD_RELATIONS: Array<NotificationMethodRelation> = [
     method: OnCallPageChannel.Mattermost,
     title: "Mattermost",
     columns: ["mattermostUserName", "mattermostUserId"],
+  },
+  /*
+   * Only the display name: the Discord user id is the address the bot sends
+   * to and is withheld from other project members server-side.
+   */
+  {
+    relationName: "userDiscord",
+    method: OnCallPageChannel.Discord,
+    title: "Discord",
+    columns: ["discordUserName"],
   },
   /*
    * Only `name` is read here. A webhook URL is a bearer credential for
@@ -579,6 +592,15 @@ export default class NotificationMethodUtil {
       };
     }
 
+    if (model instanceof UserDiscord) {
+      return {
+        method: OnCallPageChannel.Discord,
+        identifier:
+          NotificationMethodUtil.readColumn(model, "discordUserName") ||
+          "Unknown Account",
+      };
+    }
+
     const identifier: string =
       NotificationMethodUtil.readColumn(model, "phone") ||
       NotificationMethodUtil.readColumn(model, "email") ||
@@ -661,6 +683,9 @@ export default class NotificationMethodUtil {
     assignById(models.userMattermostAccounts, (id: ObjectID) => {
       rule.userMattermostId = id;
     });
+    assignById(models.userDiscords, (id: ObjectID) => {
+      rule.userDiscordId = id;
+    });
     assignById(models.userWebhooks, (id: ObjectID) => {
       rule.userWebhookId = id;
     });
@@ -689,6 +714,7 @@ export default class NotificationMethodUtil {
       ...models.userSlacks,
       ...models.userMicrosoftTeamsAccounts,
       ...models.userMattermostAccounts,
+      ...models.userDiscords,
       ...models.userWebhooks,
     ];
   }

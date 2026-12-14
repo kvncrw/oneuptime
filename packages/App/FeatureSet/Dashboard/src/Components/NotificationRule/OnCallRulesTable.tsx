@@ -32,6 +32,7 @@ import UserTelegram from "Common/Models/DatabaseModels/UserTelegram";
 import UserSlack from "Common/Models/DatabaseModels/UserSlack";
 import UserMicrosoftTeams from "Common/Models/DatabaseModels/UserMicrosoftTeams";
 import UserMattermost from "Common/Models/DatabaseModels/UserMattermost";
+import UserDiscord from "Common/Models/DatabaseModels/UserDiscord";
 import UserWebhook from "Common/Models/DatabaseModels/UserWebhook";
 import CustomNotificationChannel from "Common/Models/DatabaseModels/CustomNotificationChannel";
 import { loadCustomNotificationChannels } from "../../Utils/CustomNotificationChannels";
@@ -115,6 +116,7 @@ type MethodForeignKeyColumn =
   | "userTelegramId"
   | "userSlackId"
   | "userMicrosoftTeamsId"
+  | "userDiscordId"
   | "userMattermostId"
   | "userWebhookId"
   | "customNotificationChannelId";
@@ -135,6 +137,7 @@ const METHOD_CHANNELS: Array<MethodChannel> = [
   { methodType: "Slack", foreignKeyColumn: "userSlackId" },
   { methodType: "Microsoft Teams", foreignKeyColumn: "userMicrosoftTeamsId" },
   { methodType: "Mattermost", foreignKeyColumn: "userMattermostId" },
+  { methodType: "Discord", foreignKeyColumn: "userDiscordId" },
   { methodType: "Webhook", foreignKeyColumn: "userWebhookId" },
   // A channel readiness lists for the person: everybody's, never owned.
   {
@@ -280,7 +283,7 @@ const getSuppliedDropdownOptions: GetSuppliedDropdownOptions = (
 };
 
 /*
- * The method projection for a table that is about SOMEBODY ELSE: the nine
+ * The method projection for a table that is about SOMEBODY ELSE: the ten
  * foreign keys, and not one column of the seven models behind them.
  *
  * THIS IS A SECOND DOOR INTO THE SAME ROOM, and it is not the one anybody
@@ -336,7 +339,7 @@ const UNRESOLVED_METHOD_LABEL: string = translationKey(
 /*
  * The method cell for a table that is about somebody else, resolved from ids.
  *
- * Exactly one of the nine foreign keys is set on a rule, so the first one found
+ * Exactly one of the ten foreign keys is set on a rule, so the first one found
  * is the answer. The id is matched against the masked list REGARDLESS of
  * verification - see `isSelectableMethod` - because a rule pointing at a method
  * that has since become unverified is a real state, and the whole reason an
@@ -683,6 +686,7 @@ const OnCallRulesTable: FunctionComponent<ComponentProps> = (
   const [userMattermostAccounts, setUserMattermostAccounts] = useState<
     Array<UserMattermost>
   >([]);
+  const [userDiscords, setUserDiscords] = useState<Array<UserDiscord>>([]);
   const [userWebhooks, setUserWebhooks] = useState<Array<UserWebhook>>([]);
   const [userCalls, setUserCalls] = useState<Array<UserCall>>([]);
   const [userPush, setUserPush] = useState<Array<UserPush>>([]);
@@ -743,6 +747,7 @@ const OnCallRulesTable: FunctionComponent<ComponentProps> = (
               userSlacks: userSlacks,
               userMicrosoftTeamsAccounts: userMicrosoftTeamsAccounts,
               userMattermostAccounts: userMattermostAccounts,
+              userDiscords: userDiscords,
               userWebhooks: userWebhooks,
               customNotificationChannels: customNotificationChannels,
             },
@@ -789,6 +794,7 @@ const OnCallRulesTable: FunctionComponent<ComponentProps> = (
         userSlacks: userSlacks,
         userMicrosoftTeamsAccounts: userMicrosoftTeamsAccounts,
         userMattermostAccounts: userMattermostAccounts,
+        userDiscords: userDiscords,
         userWebhooks: userWebhooks,
         customNotificationChannels: customNotificationChannels,
       });
@@ -1873,6 +1879,24 @@ const OnCallRulesTable: FunctionComponent<ComponentProps> = (
           sort: {},
         }),
       ]);
+
+      // Display name only; the Discord user id never reaches the browser.
+      const userDiscordList: ListResult<UserDiscord> = await ModelAPI.getList({
+        modelType: UserDiscord,
+        query: {
+          projectId: ProjectUtil.getCurrentProjectId()!,
+          userId: targetUserId!,
+          isVerified: true,
+        },
+        limit: LIMIT_PER_PROJECT,
+        skip: 0,
+        select: {
+          discordUserName: true,
+        },
+        sort: {},
+      });
+
+      setUserDiscords(userDiscordList.data);
 
       /*
        * Of your numbers, the ones a page reaches: every verified one, and one

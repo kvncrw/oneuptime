@@ -16,6 +16,7 @@ import UserTelegramService from "./UserTelegramService";
 import UserSlackService from "./UserSlackService";
 import UserMicrosoftTeamsService from "./UserMicrosoftTeamsService";
 import UserMattermostService from "./UserMattermostService";
+import UserDiscordService from "./UserDiscordService";
 import UserWebhookService from "./UserWebhookService";
 import UserWhatsAppService from "./UserWhatsAppService";
 import WebhookService from "./WebhookService";
@@ -54,6 +55,7 @@ import UserTelegram from "../../Models/DatabaseModels/UserTelegram";
 import UserSlack from "../../Models/DatabaseModels/UserSlack";
 import UserMicrosoftTeams from "../../Models/DatabaseModels/UserMicrosoftTeams";
 import UserMattermost from "../../Models/DatabaseModels/UserMattermost";
+import UserDiscord from "../../Models/DatabaseModels/UserDiscord";
 import UserWebhook from "../../Models/DatabaseModels/UserWebhook";
 import UserWhatsApp from "../../Models/DatabaseModels/UserWhatsApp";
 import WorkspaceType from "../../Types/Workspace/WorkspaceType";
@@ -171,6 +173,7 @@ export type NotificationSettingChannel =
   | "alertBySlack"
   | "alertByMicrosoftTeams"
   | "alertByMattermost"
+  | "alertByDiscord"
   | "alertByWebhook"
   | "alertByCustomChannel";
 
@@ -184,6 +187,7 @@ export const SLA_BREACH_CHANNELS: ReadonlyArray<NotificationSettingChannel> = [
   "alertBySlack",
   "alertByMicrosoftTeams",
   "alertByMattermost",
+  "alertByDiscord",
   "alertByWebhook",
   "alertByCustomChannel",
 ];
@@ -223,6 +227,7 @@ const NOTIFICATION_SETTING_CHANNELS_SELECT: Select<UserNotificationSetting> = {
   alertBySlack: true,
   alertByMicrosoftTeams: true,
   alertByMattermost: true,
+  alertByDiscord: true,
   alertByCall: true,
   alertByPush: true,
   alertByWebhook: true,
@@ -704,7 +709,8 @@ export class Service extends DatabaseService<UserNotificationSetting> {
         isSentInChat &&
         (notificationSettings.alertBySlack ||
           notificationSettings.alertByMicrosoftTeams ||
-          notificationSettings.alertByMattermost)
+          notificationSettings.alertByMattermost ||
+          notificationSettings.alertByDiscord)
       ) {
         /*
          * Slack, Microsoft Teams and Mattermost share one derived message:
@@ -781,7 +787,8 @@ export class Service extends DatabaseService<UserNotificationSetting> {
         if (
           !getChatMessage(WorkspaceType.Slack) &&
           !getChatMessage(WorkspaceType.MicrosoftTeams) &&
-          !getChatMessage(WorkspaceType.Mattermost)
+          !getChatMessage(WorkspaceType.Mattermost) &&
+          !getChatMessage(WorkspaceType.Discord)
         ) {
           logger.warn(
             "Skipping workspace notification because message body is empty.",
@@ -904,6 +911,52 @@ export class Service extends DatabaseService<UserNotificationSetting> {
                   : {}),
                 ...(mattermostMessage.onSent
                   ? { onSent: mattermostMessage.onSent }
+                  : {}),
+                messageSummary: subject || smsBody,
+                userId: data.userId,
+                incidentId: data.incidentId,
+                alertId: data.alertId,
+                alertEpisodeId: data.alertEpisodeId,
+                incidentEpisodeId: data.incidentEpisodeId,
+                teamId: data.teamId,
+                onCallPolicyId: data.onCallPolicyId,
+                onCallPolicyEscalationRuleId: data.onCallPolicyEscalationRuleId,
+                onCallScheduleId: data.onCallScheduleId,
+              }).catch((err: Error) => {
+                logger.error(err);
+              });
+            }
+          }
+
+          const discordMessage: ReturnType<typeof getChatMessage> =
+            getChatMessage(WorkspaceType.Discord);
+          if (notificationSettings.alertByDiscord && discordMessage) {
+            const userDiscordAccounts: Array<UserDiscord> =
+              await this.readOwnRowsOf({
+                service: UserDiscordService,
+                userId: data.userId,
+                projectId: data.projectId,
+                isVerifiedOnly: true,
+                select: {
+                  discordUserId: true,
+                },
+              });
+
+            for (const userDiscord of userDiscordAccounts) {
+              if (!userDiscord.discordUserId) {
+                continue;
+              }
+
+              WorkspaceUserNotificationService.sendDirectMessageToUser({
+                projectId: data.projectId,
+                workspaceType: WorkspaceType.Discord,
+                workspaceUserId: userDiscord.discordUserId,
+                messageBlocks: discordMessage.messageBlocks,
+                ...(discordMessage.notificationText
+                  ? { notificationText: discordMessage.notificationText }
+                  : {}),
+                ...(discordMessage.onSent
+                  ? { onSent: discordMessage.onSent }
                   : {}),
                 messageSummary: subject || smsBody,
                 userId: data.userId,

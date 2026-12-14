@@ -13,6 +13,7 @@ import UserTelegramService from "./UserTelegramService";
 import UserSlackService from "./UserSlackService";
 import UserMicrosoftTeamsService from "./UserMicrosoftTeamsService";
 import UserMattermostService from "./UserMattermostService";
+import UserDiscordService from "./UserDiscordService";
 import UserWebhookService from "./UserWebhookService";
 import CustomNotificationChannelService from "./CustomNotificationChannelService";
 import UserWhatsAppService from "./UserWhatsAppService";
@@ -293,6 +294,22 @@ export class UserNotificationRuleAdminService extends BaseService {
         ): Promise<ObjectID | undefined> => {
           return (
             await UserMattermostService.findOneById({
+              id: methodId,
+              select: { _id: true, userId: true },
+              props: { isRoot: true },
+            })
+          )?.userId;
+        },
+      },
+      {
+        idColumn: "userDiscordId",
+        relationColumn: "userDiscord",
+        label: "Discord",
+        findOwnerUserId: async (
+          methodId: ObjectID,
+        ): Promise<ObjectID | undefined> => {
+          return (
+            await UserDiscordService.findOneById({
               id: methodId,
               select: { _id: true, userId: true },
               props: { isRoot: true },

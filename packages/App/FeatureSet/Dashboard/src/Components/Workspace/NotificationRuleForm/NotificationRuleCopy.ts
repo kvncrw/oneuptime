@@ -453,6 +453,7 @@ export const NOTIFICATION_RULE_DESTINATION_TITLES: Readonly<
   [WorkspaceType.Slack]: translationKey("Then, in Slack"),
   [WorkspaceType.MicrosoftTeams]: translationKey("Then, in Microsoft Teams"),
   [WorkspaceType.Mattermost]: translationKey("Then, in Mattermost"),
+  [WorkspaceType.Discord]: translationKey("Then, in Discord"),
   [WorkspaceType.Matrix]: translationKey("Then, in Matrix"),
 };
 
@@ -472,6 +473,7 @@ export const POSTS_ONLY_DESTINATION_DESCRIPTIONS: Readonly<
     "The channels and chats the rule posts in.",
   ),
   [WorkspaceType.Mattermost]: translationKey("The channels the rule posts in."),
+  [WorkspaceType.Discord]: translationKey("The channels the rule posts in."),
   [WorkspaceType.Matrix]: translationKey("The rooms the rule posts in."),
 };
 
@@ -661,6 +663,9 @@ export const EXISTING_CHANNEL_NAMES_DESCRIPTIONS: Readonly<
     "Channel names in the team, separated by commas.",
   ),
   [WorkspaceType.Mattermost]: translationKey(
+    "Channel names, separated by commas. Add the OneUptime bot to a private channel first.",
+  ),
+  [WorkspaceType.Discord]: translationKey(
     "Channel names, separated by commas. Add the OneUptime bot to a private channel first.",
   ),
   [WorkspaceType.Matrix]: translationKey(
@@ -1240,6 +1245,9 @@ export const POSTS_ONLY_NOTHING_CHOSEN_SENTENCES: Readonly<
     "Pick where this rule posts: existing channels, chats, or both.",
   ),
   [WorkspaceType.Mattermost]: translationKey(
+    "Name the channels this rule posts in.",
+  ),
+  [WorkspaceType.Discord]: translationKey(
     "Name the channels this rule posts in.",
   ),
   [WorkspaceType.Matrix]: translationKey(

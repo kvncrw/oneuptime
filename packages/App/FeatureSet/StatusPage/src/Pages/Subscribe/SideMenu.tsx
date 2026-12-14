@@ -16,6 +16,7 @@ export interface ComponentProps {
   enableSMSSubscribers: boolean;
   enableSlackSubscribers: boolean;
   enableMicrosoftTeamsSubscribers: boolean;
+  enableDiscordSubscribers: boolean;
   enableWebhookSubscribers: boolean;
 }
 
@@ -92,6 +93,19 @@ const SubscribeSideMenu: FunctionComponent<ComponentProps> = (
           : (RouteMap[PageMap.SUBSCRIBE_MICROSOFT_TEAMS] as Route),
       ),
       icon: IconProp.MicrosoftTeams,
+    });
+  }
+
+  if (props.enableDiscordSubscribers) {
+    items.push({
+      id: "discord",
+      title: t("subscribe.menu.discord"),
+      to: RouteUtil.populateRouteParams(
+        props.isPreviewStatusPage
+          ? (RouteMap[PageMap.PREVIEW_SUBSCRIBE_DISCORD] as Route)
+          : (RouteMap[PageMap.SUBSCRIBE_DISCORD] as Route),
+      ),
+      icon: IconProp.Discord,
     });
   }
 

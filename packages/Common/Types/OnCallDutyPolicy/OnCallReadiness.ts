@@ -56,6 +56,7 @@ export enum ReadinessMethodType {
   Slack = "Slack",
   MicrosoftTeams = "Microsoft Teams",
   Mattermost = "Mattermost",
+  Discord = "Discord",
   Webhook = "Webhook",
   // A custom channel (CustomNotificationChannel): CUSTOM_CHANNEL_METHOD_LABEL.
   CustomChannel = "Custom Channel",

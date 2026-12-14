@@ -362,6 +362,16 @@ const POSTGRES_TYPE_OF: Partial<Record<TableColumnType, string>> = {
   [TableColumnType.Date]: "TIMESTAMP WITH TIME ZONE",
 };
 
+// The fork shipped these tables before upstream introduced the actor columns.
+const FORK_TABLES: ReadonlyArray<string> = [
+  "UserDiscord",
+  "DiscordResourceThread",
+  "DiscordInteractionReceipt",
+  "CiWatchConfig",
+  "CiWorkflow",
+  "CiWorkflowEvent",
+];
+
 describe("which tables and columns", () => {
   test("every model's table, each once - but those made after it, with the columns", () => {
     const madeAfter: Array<string> = MADE_WITH_THE_COLUMNS.map(
@@ -371,15 +381,35 @@ describe("which tables and columns", () => {
     );
 
     expect(RECORD_ACTOR_TABLES.length).toBe(
-      MODEL_TABLES.length - madeAfter.length,
+      MODEL_TABLES.length - madeAfter.length - FORK_TABLES.length,
     );
     expect(new Set(RECORD_ACTOR_TABLES).size).toBe(RECORD_ACTOR_TABLES.length);
-    expect([...RECORD_ACTOR_TABLES, ...madeAfter].sort()).toEqual(
-      [...MODEL_TABLES].sort(),
-    );
+    expect(
+      [...RECORD_ACTOR_TABLES, ...madeAfter, ...FORK_TABLES].sort(),
+    ).toEqual([...MODEL_TABLES].sort());
   });
 
   test("a table made after it is made with the six columns, by a migration registered after it", () => {
+    const migration: string = fs.readFileSync(
+      path.join(
+        MIGRATIONS_FOLDER,
+        "1809352000000-AddDiscordAndCiWatchAuditColumns.ts",
+      ),
+      "utf8",
+    );
+    for (const table of FORK_TABLES) {
+      for (const column of RECORD_ACTOR_COLUMN_DEFINITIONS) {
+        expect(migration).toContain(
+          'ALTER TABLE "' +
+            table +
+            '" ADD "' +
+            column.name +
+            '" ' +
+            column.definition,
+        );
+      }
+    }
+
     const names: Array<string> = SchemaMigrations.map(
       (migration: { name: string }): string => {
         return migration.name;

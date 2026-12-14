@@ -47,7 +47,7 @@ import { describe, expect, test, beforeEach, afterEach } from "@jest/globals";
  * with a UserNotificationRule it assembled in memory and never saved: there is
  * no rule row to claim and no id to look up, so the first half is meaningless
  * to it while the second half is exactly what it needs. That makes the SEAM
- * between the two halves — not the nine channel blocks, which
+ * between the two halves — not the ten channel blocks, which
  * NotificationChannelEventCoverage.test.ts owns — the thing worth pinning, and
  * this file pins five properties of it:
  *
@@ -724,7 +724,7 @@ describe("UserNotificationRuleService - the deliverNotificationForRule extractio
        * the loaded relation's userId against the rule's, and it can only report
        * a mismatch it can SEE - an unselected column arrives as `undefined` and
        * is deliberately read as "no evidence", so dropping any one of these
-       * nine silently disables the backstop for that channel.
+       * ten silently disables the backstop for that channel.
        *
        * Kept as an exact-shape assertion on purpose. This test caught the
        * column being added, which is the whole argument for not relaxing it
@@ -827,6 +827,7 @@ describe("UserNotificationRuleService - the deliverNotificationForRule extractio
       ["userSlack"],
       ["userMicrosoftTeams"],
       ["userMattermost"],
+      ["userDiscord"],
       ["userEmail"],
       ["userPush"],
     ])(
@@ -848,6 +849,7 @@ describe("UserNotificationRuleService - the deliverNotificationForRule extractio
       ["userSlack", "slackUserId"],
       ["userMicrosoftTeams", "microsoftTeamsUserId"],
       ["userMattermost", "mattermostUserId"],
+      ["userDiscord", "discordUserId"],
       ["userEmail", "email"],
       ["userPush", "deviceToken"],
     ])(

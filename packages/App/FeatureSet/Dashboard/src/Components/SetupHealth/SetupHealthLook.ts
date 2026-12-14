@@ -171,6 +171,7 @@ const WORKSPACE_ICONS: Readonly<Record<WorkspaceType, IconProp>> = {
   [WorkspaceType.MicrosoftTeams]: IconProp.MicrosoftTeams,
   [WorkspaceType.Mattermost]: IconProp.Mattermost,
   [WorkspaceType.Matrix]: IconProp.Matrix,
+  [WorkspaceType.Discord]: IconProp.Discord,
 };
 
 export function getSetupHealthFindingIcon(

@@ -111,6 +111,9 @@ export const CHANNEL_NAME_CHARACTER_NOTES: Record<WorkspaceType, string> = {
   [WorkspaceType.Mattermost]: translationKey(
     "Mattermost channel names use only lowercase letters, numbers, - and _.",
   ),
+  [WorkspaceType.Discord]: translationKey(
+    "Discord channel names use only lowercase letters, numbers, - and _.",
+  ),
   [WorkspaceType.Matrix]: translationKey(
     "Matrix room names use only lowercase letters, numbers, - and _.",
   ),
@@ -127,6 +130,9 @@ export const CHANNEL_NAME_SHORTENED_NOTES: Record<WorkspaceType, string> = {
   [WorkspaceType.Mattermost]: translationKey(
     "Shortened to Mattermost's limit of {{count}} characters.",
   ),
+  [WorkspaceType.Discord]: translationKey(
+    "Shortened to Discord's limit of {{count}} characters.",
+  ),
   [WorkspaceType.Matrix]: translationKey(
     "Shortened to Matrix's limit of {{count}} characters.",
   ),
@@ -142,6 +148,9 @@ export const CHANNEL_NAME_TAKEN_NOTES: Record<WorkspaceType, string> = {
   ),
   [WorkspaceType.Mattermost]: translationKey(
     "If Mattermost already has a channel with this name, OneUptime adds -2 to the end.",
+  ),
+  [WorkspaceType.Discord]: translationKey(
+    "If Discord already has a channel with this name, OneUptime adds -2 to the end.",
   ),
   [WorkspaceType.Matrix]: translationKey(
     "If Matrix already has a room with this name, OneUptime adds -2 to the end.",

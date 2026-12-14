@@ -1814,6 +1814,7 @@ export class OnCallTestPageService extends BaseService {
           userSlackId: true,
           userMicrosoftTeamsId: true,
           userMattermostId: true,
+          userDiscordId: true,
           userWebhookId: true,
           customNotificationChannelId: true,
           userEmail: { email: true },
@@ -1967,6 +1968,7 @@ export class OnCallTestPageService extends BaseService {
               userSlackId: true,
               userMicrosoftTeamsId: true,
               userMattermostId: true,
+              userDiscordId: true,
               userWebhookId: true,
               customNotificationChannelId: true,
             },
@@ -2606,6 +2608,7 @@ export function getDeliveryAddress(
     delivery.userSlack?.slackUserName?.toString() ||
     delivery.userMicrosoftTeams?.microsoftTeamsUserName?.toString() ||
     delivery.userMattermost?.mattermostUserName?.toString() ||
+    delivery.userDiscord?.discordUserName?.toString() ||
     delivery.userWebhook?.name?.toString() ||
     delivery.customNotificationChannel?.name?.toString() ||
     undefined
@@ -2710,6 +2713,12 @@ export function getPreviewMethodsOfRule(data: {
       isPresent: Boolean(rule.userMattermost),
       address: rule.userMattermost?.mattermostUserName?.toString(),
       isVerified: Boolean(rule.userMattermost?.isVerified),
+    },
+    {
+      channel: OnCallPageChannel.Discord,
+      isPresent: Boolean(rule.userDiscord),
+      address: rule.userDiscord?.discordUserName?.toString(),
+      isVerified: Boolean(rule.userDiscord?.isVerified),
     },
     {
       channel: OnCallPageChannel.Webhook,

@@ -218,6 +218,13 @@ jest.mock("Common/Server/Utils/Workspace/MicrosoftTeams/MicrosoftTeams", () => {
   };
 });
 
+jest.mock("Common/Server/Utils/Workspace/Discord/DiscordWebhook", () => {
+  return {
+    __esModule: true,
+    default: { send: jest.fn() },
+  };
+});
+
 jest.mock("Common/Server/Utils/StatusPageSubscriberWebhook", () => {
   return { __esModule: true, default: { sendWebhookNotification: jest.fn() } };
 });
@@ -248,9 +255,11 @@ import StatusPageSubscriberNotificationTemplateService, {
 import StatusPageSubscriberService from "Common/Server/Services/StatusPageSubscriberService";
 import Markdown from "Common/Server/Types/Markdown";
 import SlackUtil from "Common/Server/Utils/Workspace/Slack/Slack";
+import DiscordWebhook from "Common/Server/Utils/Workspace/Discord/DiscordWebhook";
 import MicrosoftTeamsUtil from "Common/Server/Utils/Workspace/MicrosoftTeams/MicrosoftTeams";
 import StatusPageSubscriberWebhookUtil from "Common/Server/Utils/StatusPageSubscriberWebhook";
 import Hostname from "Common/Types/API/Hostname";
+import HTTPResponse from "Common/Types/API/HTTPResponse";
 import Protocol from "Common/Types/API/Protocol";
 import { getDefaultSubscriberNotificationTemplate } from "../../../../FeatureSet/Dashboard/src/Utils/SubscriberNotificationTemplateDefaults";
 import Dictionary from "Common/Types/Dictionary";
@@ -559,6 +568,9 @@ function subscriber(): StatusPageSubscriber {
   row.microsoftTeamsIncomingWebhookUrl = URL.fromString(
     "https://outlook.office.com/webhook/abc",
   );
+  row.discordIncomingWebhookUrl = URL.fromString(
+    "https://discord.com/api/webhooks/123456789012345678/AbCdEfGhIjKlMnOp-token",
+  );
   row.subscriberWebhook = URL.fromString("https://hooks.acme.com/status");
   return withUnsubscribeToken(row);
 }
@@ -722,6 +734,10 @@ beforeEach(() => {
   mock(
     MicrosoftTeamsUtil.sendMessageToChannelViaIncomingWebhook,
   ).mockResolvedValue(undefined as never);
+  mock(DiscordWebhook.send).mockImplementation(() => {
+    const response: HTTPResponse<JSONObject> = new HTTPResponse(200, {}, {});
+    return Promise.resolve(response) as never;
+  });
   mock(
     StatusPageSubscriberWebhookUtil.sendWebhookNotification,
   ).mockResolvedValue(undefined as never);

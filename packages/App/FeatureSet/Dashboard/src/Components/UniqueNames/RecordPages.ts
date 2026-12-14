@@ -82,6 +82,10 @@ const WORKSPACE_SUMMARY_PAGES: Readonly<
     incidents: PageMap.INCIDENTS_WORKSPACE_CONNECTION_MATRIX,
     alerts: PageMap.ALERTS_WORKSPACE_CONNECTION_MATRIX,
   },
+  [WorkspaceType.Discord]: {
+    incidents: PageMap.INCIDENTS_WORKSPACE_CONNECTION_DISCORD,
+    alerts: PageMap.ALERTS_WORKSPACE_CONNECTION_DISCORD,
+  },
 };
 
 // Which product's page a summary of each type is set on.

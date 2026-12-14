@@ -191,6 +191,12 @@ export interface MicrosoftTeamsMiscData extends MiscData {
   installedTeams?: Record<string, MicrosoftTeamsInstalledTeam>; // keyed by MicrosoftTeamsInstalledTeam.id — see that type, the key is not always a Graph team id.
 }
 
+export interface DiscordMiscData extends MiscData {
+  guildName: string;
+  botUserId: string;
+  incidentChannelId?: string;
+}
+
 // A team of a Mattermost server, as the server lists it.
 export interface MattermostConnectionTeam {
   id: string;
@@ -260,6 +266,7 @@ export type WorkspaceMiscData =
   | SlackMiscData
   | MicrosoftTeamsMiscData
   | MattermostMiscData
+  | DiscordMiscData
   | MatrixMiscData;
 
 /*

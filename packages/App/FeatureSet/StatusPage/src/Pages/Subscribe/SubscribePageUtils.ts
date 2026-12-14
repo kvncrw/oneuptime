@@ -13,6 +13,7 @@ export interface SubscribePageProps extends PageComponentProps {
   enableSMSSubscribers: boolean;
   enableSlackSubscribers: boolean;
   enableMicrosoftTeamsSubscribers: boolean;
+  enableDiscordSubscribers: boolean;
   enableWebhookSubscribers: boolean;
   allowSubscribersToChooseResources: boolean;
   allowSubscribersToChooseEventTypes: boolean;
@@ -60,6 +61,7 @@ export const getSubscribeChannelCount: (
     | "enableSMSSubscribers"
     | "enableSlackSubscribers"
     | "enableMicrosoftTeamsSubscribers"
+    | "enableDiscordSubscribers"
     | "enableWebhookSubscribers"
   >,
 ) => number = (
@@ -69,6 +71,7 @@ export const getSubscribeChannelCount: (
     | "enableSMSSubscribers"
     | "enableSlackSubscribers"
     | "enableMicrosoftTeamsSubscribers"
+    | "enableDiscordSubscribers"
     | "enableWebhookSubscribers"
   >,
 ): number => {
@@ -77,6 +80,7 @@ export const getSubscribeChannelCount: (
     props.enableSMSSubscribers,
     props.enableSlackSubscribers,
     props.enableMicrosoftTeamsSubscribers,
+    props.enableDiscordSubscribers,
     props.enableWebhookSubscribers,
   ].filter(Boolean).length;
 };
@@ -94,6 +98,7 @@ export const isSubscribeChannelMenuShown: (
     | "enableSMSSubscribers"
     | "enableSlackSubscribers"
     | "enableMicrosoftTeamsSubscribers"
+    | "enableDiscordSubscribers"
     | "enableWebhookSubscribers"
   >,
 ) => boolean = (
@@ -103,6 +108,7 @@ export const isSubscribeChannelMenuShown: (
     | "enableSMSSubscribers"
     | "enableSlackSubscribers"
     | "enableMicrosoftTeamsSubscribers"
+    | "enableDiscordSubscribers"
     | "enableWebhookSubscribers"
   >,
 ): boolean => {

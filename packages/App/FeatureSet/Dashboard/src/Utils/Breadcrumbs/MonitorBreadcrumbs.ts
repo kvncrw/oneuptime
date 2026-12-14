@@ -35,6 +35,10 @@ export function getMonitorBreadcrumbs(path: string): Array<Link> | undefined {
       "Monitors",
       "Workspace",
     ]),
+    ...BuildBreadcrumbLinksByTitles(
+      PageMap.MONITORS_WORKSPACE_CONNECTION_DISCORD,
+      ["Project", "Monitors", "Discord"],
+    ),
     ...BuildBreadcrumbLinksByTitles(PageMap.MONITORS_DISABLED, [
       "Project",
       "Monitors",

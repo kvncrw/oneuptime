@@ -228,6 +228,7 @@ import UserSettingsOnCallRules from "../../../../App/FeatureSet/Dashboard/src/Pa
 import AlertSeverity from "../../../Models/DatabaseModels/AlertSeverity";
 import IncidentSeverity from "../../../Models/DatabaseModels/IncidentSeverity";
 import UserCall from "../../../Models/DatabaseModels/UserCall";
+import UserDiscord from "../../../Models/DatabaseModels/UserDiscord";
 import UserEmail from "../../../Models/DatabaseModels/UserEmail";
 import UserMattermost from "../../../Models/DatabaseModels/UserMattermost";
 import UserMicrosoftTeams from "../../../Models/DatabaseModels/UserMicrosoftTeams";
@@ -294,6 +295,7 @@ const NOTIFICATION_METHOD_MODELS: Array<unknown> = [
   UserSlack,
   UserMicrosoftTeams,
   UserMattermost,
+  UserDiscord,
   UserWebhook,
 ];
 
@@ -336,6 +338,7 @@ const METHOD_FOREIGN_KEYS: Array<keyof UserNotificationRule> = [
   "userSlackId",
   "userMicrosoftTeamsId",
   "userMattermostId",
+  "userDiscordId",
   "userWebhookId",
 ];
 
@@ -461,6 +464,7 @@ const METHOD_RELATIONS: Array<string> = [
   "userSlack",
   "userMicrosoftTeams",
   "userMattermost",
+  "userDiscord",
   "userWebhook",
 ];
 
@@ -936,6 +940,29 @@ describe("OnCallRulesTable", () => {
      */
     expect(getMethodColumnsSet(created)).toEqual([
       { column: "userSmsId", value: SUPPLIED_SMS_ID },
+    ]);
+  });
+
+  test("points a supplied Discord method at userDiscordId", async () => {
+    const discordId: string = "00000000-0000-4000-8000-0000000000d4";
+
+    await renderForOtherUser([
+      ...SUPPLIED_METHODS,
+      {
+        methodType: "Discord",
+        methodId: discordId,
+        maskedIdentifier: "al•••",
+        isVerified: true,
+      },
+    ]);
+
+    const created: UserNotificationRule =
+      await capturedTables[0]!.onBeforeCreate(new UserNotificationRule(), {
+        notificationMethod: discordId,
+      });
+
+    expect(getMethodColumnsSet(created)).toEqual([
+      { column: "userDiscordId", value: discordId },
     ]);
   });
 

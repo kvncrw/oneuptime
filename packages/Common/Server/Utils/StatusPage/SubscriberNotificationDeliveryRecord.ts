@@ -127,6 +127,7 @@ const METHOD_LABELS: Array<[StatusPageSubscriberNotificationMethod, string]> = [
   [StatusPageSubscriberNotificationMethod.SMS, "SMS"],
   [StatusPageSubscriberNotificationMethod.Slack, "Slack"],
   [StatusPageSubscriberNotificationMethod.MicrosoftTeams, "Microsoft Teams"],
+  [StatusPageSubscriberNotificationMethod.Discord, "Discord"],
   [StatusPageSubscriberNotificationMethod.Webhook, "webhook"],
 ];
 

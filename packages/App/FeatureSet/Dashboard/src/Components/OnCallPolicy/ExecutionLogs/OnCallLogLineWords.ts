@@ -114,6 +114,9 @@ export const REAL_PAGE_NOT_VERIFIED_SENTENCES: Readonly<
   [OnCallPageChannel.Mattermost]: translationKey(
     "Mattermost message not sent because the Mattermost account is not verified.",
   ),
+  [OnCallPageChannel.Discord]: translationKey(
+    "Discord message not sent because the Discord account is not verified.",
+  ),
   [OnCallPageChannel.CustomChannel]: translationKey(
     "Not sent: this custom channel is turned off.",
   ),

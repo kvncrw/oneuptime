@@ -1,3 +1,4 @@
+import StatusPagesViewDiscordSubscribers from "../Pages/StatusPages/View/DiscordSubscribers";
 import ComponentProps from "../Pages/PageComponentProps";
 import StatusPageViewLayout from "../Pages/StatusPages/View/Layout";
 import PageMap from "../Utils/PageMap";
@@ -72,7 +73,6 @@ import StatusPageRulesAuditLogs from "../Pages/StatusPages/Settings/StatusPageRu
 import StatusPageLabelRule from "Common/Models/DatabaseModels/StatusPageLabelRule";
 import StatusPageOwnerRule from "Common/Models/DatabaseModels/StatusPageOwnerRule";
 import StatusPageMonitorRule from "Common/Models/DatabaseModels/StatusPageMonitorRule";
-import StatusPageMonitorGroupRule from "Common/Models/DatabaseModels/StatusPageMonitorGroupRule";
 import StatusPage from "Common/Models/DatabaseModels/StatusPage";
 import StatusPageAnnouncement from "Common/Models/DatabaseModels/StatusPageAnnouncement";
 import { getDeveloperDocsRoutes } from "../Components/DeveloperDocs/DeveloperDocsRoutes";
@@ -836,7 +836,20 @@ const StatusPagesRoutes: FunctionComponent<ComponentProps> = (
                   PageMap.STATUS_PAGE_VIEW_MONITOR_GROUP_RULE_VIEW
                 ] as Route
               }
-              ruleViewModelType={StatusPageMonitorGroupRule}
+            />
+          }
+        />
+
+        <PageRoute
+          path={RouteUtil.getLastPathForKey(
+            PageMap.STATUS_PAGE_VIEW_DISCORD_SUBSCRIBERS,
+          )}
+          element={
+            <StatusPagesViewDiscordSubscribers
+              {...props}
+              pageRoute={
+                RouteMap[PageMap.STATUS_PAGE_VIEW_DISCORD_SUBSCRIBERS] as Route
+              }
             />
           }
         />

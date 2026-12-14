@@ -81,6 +81,9 @@ export default class AlertWorkspaceMessages {
         state: state,
       });
 
+    // Discord renders the same shared blocks through DiscordMessageRenderer.
+    const discordBlocks: WorkspaceMessageBlock[] = microsoftTeamsBlocks;
+
     return [
       {
         workspaceType: WorkspaceType.Slack,
@@ -97,6 +100,10 @@ export default class AlertWorkspaceMessages {
       {
         workspaceType: WorkspaceType.Matrix,
         messageBlocks: mattermostBlocks,
+      },
+      {
+        workspaceType: WorkspaceType.Discord,
+        messageBlocks: discordBlocks,
       },
     ];
   }

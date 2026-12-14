@@ -164,6 +164,8 @@
     "Real User Monitoring": "Real User Monitoring"
   },
   "navLinks": {
+    "CI Watch": "CI Watch",
+    "Discord Integration": "Discord Integration",
     "Getting Started": "Getting Started",
     "Quickstart": "Quickstart",
     "Core Concepts": "Core Concepts",

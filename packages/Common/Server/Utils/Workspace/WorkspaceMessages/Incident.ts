@@ -74,6 +74,11 @@ export default class IncidentWorkspaceMessages {
         state: state,
       });
 
+    // Discord renders the same shared blocks through DiscordMessageRenderer
+    // (see Workspace.getWorkspaceTypeUtil); Teams reuses the Slack block set,
+    // so Discord does too rather than fork a Discord-specific message source.
+    const discordBlocks: WorkspaceMessageBlock[] = microsoftTeamsBlocks;
+
     return [
       {
         workspaceType: WorkspaceType.Slack,
@@ -90,6 +95,10 @@ export default class IncidentWorkspaceMessages {
       {
         workspaceType: WorkspaceType.Matrix,
         messageBlocks: mattermostBlocks,
+      },
+      {
+        workspaceType: WorkspaceType.Discord,
+        messageBlocks: discordBlocks,
       },
     ];
   }

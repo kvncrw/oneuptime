@@ -42,6 +42,7 @@ export enum WorkspaceMenuEntry {
   MicrosoftTeams = "MicrosoftTeams",
   Mattermost = "Mattermost",
   Matrix = "Matrix",
+  Discord = "Discord",
   Connect = "Connect",
 }
 
@@ -51,6 +52,7 @@ export const WORKSPACE_MENU_ENTRY_ORDER: ReadonlyArray<WorkspaceMenuEntry> = [
   WorkspaceMenuEntry.MicrosoftTeams,
   WorkspaceMenuEntry.Mattermost,
   WorkspaceMenuEntry.Matrix,
+  WorkspaceMenuEntry.Discord,
   WorkspaceMenuEntry.Connect,
 ];
 
@@ -61,6 +63,7 @@ export const WORKSPACE_MENU_ENTRY_TITLES: Readonly<
   [WorkspaceMenuEntry.MicrosoftTeams]: "Microsoft Teams",
   [WorkspaceMenuEntry.Mattermost]: "Mattermost",
   [WorkspaceMenuEntry.Matrix]: "Matrix",
+  [WorkspaceMenuEntry.Discord]: "Discord",
   [WorkspaceMenuEntry.Connect]: "Connect a workspace",
 };
 
@@ -71,6 +74,7 @@ export const WORKSPACE_MENU_ENTRY_ICONS: Readonly<
   [WorkspaceMenuEntry.MicrosoftTeams]: IconProp.MicrosoftTeams,
   [WorkspaceMenuEntry.Mattermost]: IconProp.Mattermost,
   [WorkspaceMenuEntry.Matrix]: IconProp.Matrix,
+  [WorkspaceMenuEntry.Discord]: IconProp.Discord,
   [WorkspaceMenuEntry.Connect]: IconProp.ChatBubbleLeftRight,
 };
 
@@ -80,6 +84,7 @@ const ENTRY_FOR_WORKSPACE: Readonly<Record<WorkspaceType, WorkspaceMenuEntry>> =
     [WorkspaceType.MicrosoftTeams]: WorkspaceMenuEntry.MicrosoftTeams,
     [WorkspaceType.Mattermost]: WorkspaceMenuEntry.Mattermost,
     [WorkspaceType.Matrix]: WorkspaceMenuEntry.Matrix,
+    [WorkspaceType.Discord]: WorkspaceMenuEntry.Discord,
   };
 
 export interface WorkspaceMenuPages {
@@ -87,6 +92,7 @@ export interface WorkspaceMenuPages {
   microsoftTeams: PageMap;
   mattermost: PageMap;
   matrix: PageMap;
+  discord?: PageMap | undefined;
   /*
    * The page a project with nothing connected is sent to. Left out, a menu
    * with nothing connected has no Workspace section.
@@ -131,6 +137,7 @@ export function getWorkspaceMenuEntries(
     listed.add(WorkspaceMenuEntry.MicrosoftTeams);
     listed.add(WorkspaceMenuEntry.Mattermost);
     listed.add(WorkspaceMenuEntry.Matrix);
+    listed.add(WorkspaceMenuEntry.Discord);
   } else if (listed.size === 0 && input.hasConnectPage) {
     listed.add(WorkspaceMenuEntry.Connect);
   }
@@ -182,6 +189,10 @@ export function getWorkspaceSideMenuSection(
 
     if (entry === WorkspaceMenuEntry.Matrix) {
       return input.pages.matrix;
+    }
+
+    if (entry === WorkspaceMenuEntry.Discord) {
+      return input.pages.discord || null;
     }
 
     return input.pages.connect || null;

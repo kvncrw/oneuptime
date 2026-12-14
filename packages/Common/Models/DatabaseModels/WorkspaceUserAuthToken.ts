@@ -41,6 +41,14 @@ export interface SlackMiscData extends MiscData {
  * a row typed in there would connect an account its writer never signed in
  * to. A member reads and disconnects their own.
  */
+export interface DiscordMiscData extends MiscData {
+  userId: string;
+  username: string;
+  displayName: string;
+}
+
+export type WorkspaceUserMiscData = SlackMiscData | DiscordMiscData;
+
 @TenantColumn("projectId")
 @TableAccessControl({
   create: [],

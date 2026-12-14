@@ -56,6 +56,7 @@ import WorkspaceConnectionTeams from "../Pages/OnCallDuty/WorkspaceConnectionMic
 import WorkspaceConnectionMattermost from "../Pages/OnCallDuty/WorkspaceConnectionMattermost";
 import WorkspaceConnectionMatrix from "../Pages/OnCallDuty/WorkspaceConnectionMatrix";
 import WorkspaceConnectionsOverview from "../Components/Workspace/WorkspaceConnectionsOverview";
+import OnCallDutyWorkspaceConnectionDiscord from "../Pages/OnCallDuty/WorkspaceConnectionDiscord";
 
 // User Time Logs
 import OnCallDutyUserTimeLogs from "../Pages/OnCallDuty/OnCallDutyUserTimeLogs";
@@ -203,6 +204,25 @@ const OnCallDutyRoutes: FunctionComponent<ComponentProps> = (
                 PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_MATTERMOST
               }
               matrixPage={PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_MATRIX}
+              discordPage={PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD}
+            />
+          }
+        />
+
+        <PageRoute
+          path={
+            OnCallDutyRoutePath[
+              PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD
+            ] || ""
+          }
+          element={
+            <OnCallDutyWorkspaceConnectionDiscord
+              {...props}
+              pageRoute={
+                RouteMap[
+                  PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD
+                ] as Route
+              }
             />
           }
         />

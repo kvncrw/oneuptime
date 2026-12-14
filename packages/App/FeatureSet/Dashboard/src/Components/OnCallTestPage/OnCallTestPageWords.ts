@@ -91,6 +91,9 @@ export const ACKNOWLEDGED_BY_SENTENCES: Readonly<
   [OnCallPageChannel.Mattermost]: translationKey(
     "{{name}} acknowledged it in Mattermost after {{time}}.",
   ),
+  [OnCallPageChannel.Discord]: translationKey(
+    "{{name}} acknowledged it in Discord after {{time}}.",
+  ),
   [OnCallPageChannel.Webhook]: translationKey(
     "{{name}} acknowledged it by webhook after {{time}}.",
   ),
@@ -343,6 +346,9 @@ export const METHOD_NOT_VERIFIED_SENTENCES: Readonly<
   ),
   [OnCallPageChannel.Mattermost]: translationKey(
     "This Mattermost method is not verified, so the test can't use it.",
+  ),
+  [OnCallPageChannel.Discord]: translationKey(
+    "This Discord method is not verified, so the test can't use it.",
   ),
   [OnCallPageChannel.Webhook]: translationKey(
     "This webhook method is not verified, so the test can't use it.",
@@ -962,6 +968,7 @@ export const SEND_FAILED_SENTENCES: Readonly<
   [OnCallPageChannel.Mattermost]: translationKey(
     "Error sending Mattermost message.",
   ),
+  [OnCallPageChannel.Discord]: translationKey("Error sending Discord message."),
 };
 
 // A custom channel's: by its name, or with none.

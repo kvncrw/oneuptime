@@ -76,6 +76,11 @@ and the valueFrom below in its env entry.
 {{- $credentials = append $credentials (list "SLACK_APP_CLIENT_SECRET" $slack.clientSecret true $own) -}}
 {{- $credentials = append $credentials (list "SLACK_APP_SIGNING_SECRET" $slack.signingSecret false $own) -}}
 
+{{- $discord := $values.discordApp | default dict -}}
+{{- $own = include "oneuptime.integrations.present" $discord.existingSecret -}}
+{{- $credentials = append $credentials (list "DISCORD_APP_CLIENT_SECRET" $discord.clientSecret true $own) -}}
+{{- $credentials = append $credentials (list "DISCORD_BOT_TOKEN" $discord.botToken true $own) -}}
+
 {{- $teams := $values.microsoftTeamsApp | default dict -}}
 {{- $credentials = append $credentials (list "MICROSOFT_TEAMS_APP_CLIENT_SECRET" $teams.clientSecret true (include "oneuptime.integrations.present" $teams.existingSecret)) -}}
 

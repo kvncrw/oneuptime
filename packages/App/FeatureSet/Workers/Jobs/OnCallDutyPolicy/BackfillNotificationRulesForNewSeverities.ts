@@ -1096,6 +1096,8 @@ const buildNotificationMethodQuery: BuildNotificationMethodQueryFunction = (
       return { userMicrosoftTeamsId: methodId };
     case "userMattermostId":
       return { userMattermostId: methodId };
+    case "userDiscordId":
+      return { userDiscordId: methodId };
     case "userWebhookId":
       return { userWebhookId: methodId };
     case "customNotificationChannelId":

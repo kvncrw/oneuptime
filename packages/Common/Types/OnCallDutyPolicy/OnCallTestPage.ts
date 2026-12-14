@@ -374,6 +374,7 @@ export const ON_CALL_TEST_PAGE_ACKNOWLEDGEABLE_CHANNELS: ReadonlyArray<OnCallPag
     OnCallPageChannel.Slack,
     OnCallPageChannel.MicrosoftTeams,
     OnCallPageChannel.Mattermost,
+    OnCallPageChannel.Discord,
   ];
 
 export function canAcknowledgeOnCallTestPageBy(

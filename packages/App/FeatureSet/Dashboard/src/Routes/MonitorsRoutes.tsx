@@ -14,6 +14,7 @@ import { Route as PageRoute, Routes } from "react-router-dom";
  * filters before their own code.
  */
 import WorkspaceConnectionsOverview from "../Components/Workspace/WorkspaceConnectionsOverview";
+import MonitorWorkspaceConnectionDiscord from "../Pages/Monitor/WorkspaceConnectionDiscord";
 import MonitorLabelRule from "Common/Models/DatabaseModels/MonitorLabelRule";
 import MonitorOwnerRule from "Common/Models/DatabaseModels/MonitorOwnerRule";
 import MonitorModel from "Common/Models/DatabaseModels/Monitor";
@@ -408,6 +409,21 @@ const MonitorRoutes: FunctionComponent<ComponentProps> = (
             }
             mattermostPage={PageMap.MONITORS_WORKSPACE_CONNECTION_MATTERMOST}
             matrixPage={PageMap.MONITORS_WORKSPACE_CONNECTION_MATRIX}
+            discordPage={PageMap.MONITORS_WORKSPACE_CONNECTION_DISCORD}
+          />
+        }
+      />
+
+      <PageRoute
+        path={
+          MonitorsRoutePath[PageMap.MONITORS_WORKSPACE_CONNECTION_DISCORD] || ""
+        }
+        element={
+          <MonitorWorkspaceConnectionDiscord
+            {...props}
+            pageRoute={
+              RouteMap[PageMap.MONITORS_WORKSPACE_CONNECTION_DISCORD] as Route
+            }
           />
         }
       />

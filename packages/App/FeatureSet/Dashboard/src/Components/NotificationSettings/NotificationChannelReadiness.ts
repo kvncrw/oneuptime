@@ -1,3 +1,4 @@
+import UserDiscord from "Common/Models/DatabaseModels/UserDiscord";
 import {
   EnabledProjectChannels,
   ProjectNotificationChannel,
@@ -78,6 +79,7 @@ export type NotificationChannelKey =
   | "alertBySlack"
   | "alertByMicrosoftTeams"
   | "alertByMattermost"
+  | "alertByDiscord"
   | "alertByWebhook"
   | "alertByCustomChannel";
 
@@ -235,6 +237,7 @@ export const getChannelSetUpTab: (
     case "alertBySlack":
     case "alertByMicrosoftTeams":
     case "alertByMattermost":
+    case "alertByDiscord":
       return NotificationMethodsTab.WorkspaceApps;
     case "alertByPush":
       return NotificationMethodsTab.PushNotifications;
@@ -386,6 +389,19 @@ const METHOD_COUNTS: ReadonlyArray<{
     count: (data: { projectId: ObjectID; userId: ObjectID }) => {
       return ModelAPI.count<UserMattermost>({
         modelType: UserMattermost,
+        query: {
+          projectId: data.projectId,
+          userId: data.userId,
+          isVerified: true,
+        },
+      });
+    },
+  },
+  {
+    channel: "alertByDiscord",
+    count: (data: { projectId: ObjectID; userId: ObjectID }) => {
+      return ModelAPI.count<UserDiscord>({
+        modelType: UserDiscord,
         query: {
           projectId: data.projectId,
           userId: data.userId,

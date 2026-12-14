@@ -14,6 +14,7 @@ import OnCallReadinessService, {
 import ProjectService from "../../../Server/Services/ProjectService";
 import TeamMemberService from "../../../Server/Services/TeamMemberService";
 import UserCallService from "../../../Server/Services/UserCallService";
+import UserDiscordService from "../../../Server/Services/UserDiscordService";
 import UserEmailService from "../../../Server/Services/UserEmailService";
 import UserMattermostService from "../../../Server/Services/UserMattermostService";
 import UserMicrosoftTeamsService from "../../../Server/Services/UserMicrosoftTeamsService";
@@ -96,8 +97,8 @@ import { afterEach, beforeEach, describe, expect, test } from "@jest/globals";
  *   A rule read through the wrong column matches no page at runtime, so
  *   counting it as coverage would certify a gap as covered.
  *
- *   CERTAINTY ABOUT REACHABILITY. Push, Email, Slack, Microsoft Teams and
- *   Webhook have no project switch, which is what makes "a verified one of
+ *   CERTAINTY ABOUT REACHABILITY. Push, Email, Slack, Microsoft Teams, Discord
+ *   and Webhook have no project switch, which is what makes "a verified one of
  *   those survives" a certain
  *   answer and "only paid channels survive" an honest "depends". Inventing a
  *   green in the second case is the exact false reassurance this whole feature
@@ -201,6 +202,7 @@ let telegramFindOneBy: jest.SpyInstance;
 let slackFindOneBy: jest.SpyInstance;
 let microsoftTeamsFindOneBy: jest.SpyInstance;
 let mattermostFindOneBy: jest.SpyInstance;
+let discordFindOneBy: jest.SpyInstance;
 let webhookFindOneBy: jest.SpyInstance;
 let escalationUserFindBy: jest.SpyInstance;
 let escalationTeamFindBy: jest.SpyInstance;
@@ -224,6 +226,7 @@ function rule(data: {
   userSlackId?: ObjectID | undefined;
   userMicrosoftTeamsId?: ObjectID | undefined;
   userMattermostId?: ObjectID | undefined;
+  userDiscordId?: ObjectID | undefined;
   userWebhookId?: ObjectID | undefined;
 }): UserNotificationRule {
   const model: UserNotificationRule = new UserNotificationRule();
@@ -581,6 +584,9 @@ beforeEach(() => {
   mattermostFindOneBy = jest
     .spyOn(UserMattermostService, "findOneBy")
     .mockResolvedValue(mattermostRow as never);
+  discordFindOneBy = jest
+    .spyOn(UserDiscordService, "findOneBy")
+    .mockResolvedValue(discordRow as never);
   webhookFindOneBy = jest
     .spyOn(UserWebhookService, "findOneBy")
     .mockResolvedValue(webhookRow as never);
@@ -1171,7 +1177,7 @@ describe("deleting a notification method: the cascade", () => {
     expect(impact.coverageLost).toHaveLength(0);
   });
 
-  test("each of the nine channels reads its own foreign key", async () => {
+  test("each of the ten channels reads its own foreign key", async () => {
     const cases: Array<{
       methodType: ReadinessMethodType;
       makeRule: () => UserNotificationRule;
@@ -1403,8 +1409,8 @@ describe("deleting a notification method: the cascade", () => {
  *
  * Two of the four answers are certain and two are not, and the split is
  * structural: a method must be VERIFIED to be used at all, and Push, Email,
- * Slack, Microsoft Teams and Webhook have no project switch that can turn
- * them off. Anything that turns
+ * Slack, Microsoft Teams, Discord and Webhook have no project switch that can
+ * turn them off. Anything that turns
  * the honest "depends" into a green is a false reassurance in the one dialog
  * where it costs a page.
  * ---------------------------------------------------------------------------
@@ -1502,6 +1508,45 @@ describe("reachability after the deletion", () => {
     );
 
     expect(impact.reachability).toBe(PostDeletionReachability.Reachable);
+  });
+
+  test("a surviving verified Discord account is equally certain", async () => {
+    readinessRows = [
+      readiness({
+        methods: [
+          method(ReadinessMethodType.SMS),
+          method(ReadinessMethodType.Discord),
+        ],
+      }),
+    ];
+
+    const impact: NotificationDeletionImpact = await methodDeletionImpact(
+      ReadinessMethodType.SMS,
+      SMS_METHOD_ID,
+    );
+
+    expect(impact.reachability).toBe(PostDeletionReachability.Reachable);
+  });
+
+  test("deleting the last verified Discord account reports NotReachable", async () => {
+    readinessRows = [
+      readiness({
+        methods: [method(ReadinessMethodType.Discord)],
+      }),
+    ];
+
+    const impact: NotificationDeletionImpact = await methodDeletionImpact(
+      ReadinessMethodType.Discord,
+      SMS_METHOD_ID,
+    );
+
+    /*
+     * The deleted row is matched by CHANNEL. If Discord were not recognised
+     * as a channel, the one entry would survive the subtraction and the
+     * dialog would call a responder with nothing left reachable.
+     */
+    expect(impact.reachability).toBe(PostDeletionReachability.NotReachable);
+    expect(impact.verifiedMethodCountAfterDeletion).toBe(0);
   });
 
   test("a surviving Webhook counts, because a webhook has no verification concept", async () => {
@@ -2333,7 +2378,7 @@ describe("paging the rule read", () => {
  * ---------------------------------------------------------------------------
  * (L) The per-method-service entry points.
  *
- * Each of the nine notification-method services can answer for its own row,
+ * Each of the ten notification-method services can answer for its own row,
  * which is where the delete is actually initiated from. Each must name its own
  * channel: a service that passed the wrong one would preview the cascade of a
  * method the user is not deleting.
@@ -2552,7 +2597,7 @@ describe("the per-method-service entry points", () => {
     expect(impact.reachability).toBe(PostDeletionReachability.NotReachable);
   });
 
-  test("the nine services do not read each other's tables", async () => {
+  test("the ten services do not read each other's tables", async () => {
     ruleRows = [];
 
     await UserTelegramService.getDeletionImpact({
@@ -2569,7 +2614,55 @@ describe("the per-method-service entry points", () => {
     expect(slackFindOneBy).not.toHaveBeenCalled();
     expect(microsoftTeamsFindOneBy).not.toHaveBeenCalled();
     expect(mattermostFindOneBy).not.toHaveBeenCalled();
+    expect(discordFindOneBy).not.toHaveBeenCalled();
     expect(webhookFindOneBy).not.toHaveBeenCalled();
+  });
+
+  test("the Discord service reads its own table, scoped to the project", async () => {
+    ruleRows = [];
+
+    await UserDiscordService.getDeletionImpact({
+      itemId: SMS_METHOD_ID,
+      projectId: PROJECT_ID,
+    });
+
+    expect(discordFindOneBy).toHaveBeenCalledTimes(1);
+    expect(microsoftTeamsFindOneBy).not.toHaveBeenCalled();
+    expect(slackFindOneBy).not.toHaveBeenCalled();
+
+    const call: FindOneByCall = discordFindOneBy.mock
+      .calls[0]![0] as FindOneByCall;
+
+    expect(call.query["_id"]?.toString()).toBe(SMS_METHOD_ID.toString());
+    expect(call.query["projectId"]?.toString()).toBe(PROJECT_ID.toString());
+    /*
+     * The preview needs the owner and the verified flag, nothing more. The
+     * snowflake is the addressable target and has no business in this read.
+     */
+    expect(call.select?.["discordUserId"]).toBeUndefined();
+  });
+
+  test("a Discord deletion previews methodType Discord and cascades its rules", async () => {
+    ruleRows = [
+      rule({
+        id: RULE_1_ID,
+        ruleType: NotificationRuleType.ON_CALL_EXECUTED_INCIDENT,
+        incidentSeverityId: SEV1_ID,
+        userDiscordId: SMS_METHOD_ID,
+      }),
+    ];
+
+    const impact: NotificationDeletionImpact = await methodDeletionImpact(
+      ReadinessMethodType.Discord,
+      SMS_METHOD_ID,
+    );
+
+    expect(discordFindOneBy).toHaveBeenCalledTimes(1);
+    expect(impact.rulesDeletedCount).toBe(1);
+    expect(impact.coverageLost).toHaveLength(1);
+    expect(
+      warningsMatching(impact, "also deletes 1 notification rule that use it"),
+    ).toHaveLength(1);
   });
 });
 

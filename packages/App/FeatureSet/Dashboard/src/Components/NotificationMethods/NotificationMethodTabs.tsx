@@ -3,6 +3,7 @@ import UserCustomChannels from "./CustomChannels";
 import UserEmail from "./Email";
 import IncomingCallNumber from "./IncomingCallNumber";
 import UserMattermost from "./Mattermost";
+import UserDiscord from "./Discord";
 import UserMicrosoftTeams from "./MicrosoftTeams";
 import UserPush from "./Push";
 import PushNotificationsTurnedOff from "./PushNotificationsTurnedOff";
@@ -102,6 +103,7 @@ export function getWorkspaceAppsTab(
               startPage={ConnectStartPage.UserSettings}
             />
             <UserMattermost />
+            <UserDiscord />
           </div>
         ) : (
           <></>

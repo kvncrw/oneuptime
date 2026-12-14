@@ -26,6 +26,7 @@ import UserTelegramService from "./UserTelegramService";
 import UserSlackService from "./UserSlackService";
 import UserMicrosoftTeamsService from "./UserMicrosoftTeamsService";
 import UserMattermostService from "./UserMattermostService";
+import UserDiscordService from "./UserDiscordService";
 import UserWebhookService from "./UserWebhookService";
 import CustomNotificationChannelService from "./CustomNotificationChannelService";
 import GlobalConfigService from "./GlobalConfigService";
@@ -129,6 +130,7 @@ import UserTelegram from "../../Models/DatabaseModels/UserTelegram";
 import UserSlack from "../../Models/DatabaseModels/UserSlack";
 import UserMicrosoftTeams from "../../Models/DatabaseModels/UserMicrosoftTeams";
 import UserMattermost from "../../Models/DatabaseModels/UserMattermost";
+import UserDiscord from "../../Models/DatabaseModels/UserDiscord";
 import UserWebhook from "../../Models/DatabaseModels/UserWebhook";
 import CustomNotificationChannel from "../../Models/DatabaseModels/CustomNotificationChannel";
 import User from "../../Models/DatabaseModels/User";
@@ -312,6 +314,7 @@ export interface NotificationMethodDescriptor {
   userSlackId?: ObjectID;
   userMicrosoftTeamsId?: ObjectID;
   userMattermostId?: ObjectID;
+  userDiscordId?: ObjectID;
   userPushId?: ObjectID;
   userWebhookId?: ObjectID;
   customNotificationChannelId?: ObjectID;
@@ -823,6 +826,7 @@ const channelsWithNoProjectSwitch: ChannelListFunction = (): Array<string> => {
     ReadinessMethodType.Slack,
     ReadinessMethodType.MicrosoftTeams,
     ReadinessMethodType.Mattermost,
+    ReadinessMethodType.Discord,
     ReadinessMethodType.Webhook,
     ReadinessMethodType.CustomChannel,
   ];
@@ -1192,6 +1196,12 @@ export class Service extends ProjectReferencesService<Model> {
           isVerified: true,
           userId: true,
         },
+        userDiscord: {
+          discordUserId: true,
+          discordUserName: true,
+          isVerified: true,
+          userId: true,
+        },
         userWebhook: {
           webhookUrl: true,
           name: true,
@@ -1378,6 +1388,10 @@ export class Service extends ProjectReferencesService<Model> {
       {
         label: "Mattermost",
         ownerUserId: notificationRuleItem.userMattermost?.userId,
+      },
+      {
+        label: "Discord",
+        ownerUserId: notificationRuleItem.userDiscord?.userId,
       },
       { label: "Push", ownerUserId: notificationRuleItem.userPush?.userId },
       {
@@ -2906,6 +2920,48 @@ export class Service extends ProjectReferencesService<Model> {
       });
     }
 
+    // send Discord.
+    if (
+      notificationRuleItem.userDiscord?.discordUserId &&
+      notificationRuleItem.userDiscord?.isVerified
+    ) {
+      const attempted: boolean =
+        await this.deliverWorkspaceDirectMessageForRule({
+          workspaceType: WorkspaceType.Discord,
+          methodId: notificationRuleItem.userDiscord.id!,
+          workspaceUserId: notificationRuleItem.userDiscord.discordUserId,
+          notificationRuleItem: notificationRuleItem,
+          options: options,
+          logTimelineItem: logTimelineItem,
+          incident: incident,
+          alert: alert,
+          alertEpisode: alertEpisode,
+          incidentEpisode: incidentEpisode,
+          pageAgain,
+          personPage,
+          isObserverPage,
+          translator,
+        });
+
+      deliveryAttempted = deliveryAttempted || attempted;
+    }
+
+    if (
+      notificationRuleItem.userDiscord &&
+      !notificationRuleItem.userDiscord?.isVerified
+    ) {
+      logTimelineItem.status = UserNotificationStatus.Error;
+      logTimelineItem.statusMessage = `Discord message not sent because the Discord account is not verified.`;
+      logTimelineItem.userDiscordId = notificationRuleItem.userDiscord.id!;
+
+      await UserOnCallLogTimelineService.create({
+        data: logTimelineItem,
+        props: {
+          isRoot: true,
+        },
+      });
+    }
+
     // send webhook.
     if (notificationRuleItem.userWebhook?.webhookUrl) {
       const webhookUrl: string = notificationRuleItem.userWebhook.webhookUrl;
@@ -4089,6 +4145,10 @@ export class Service extends ProjectReferencesService<Model> {
       data.logTimelineItem.userMattermostId = data.methodId;
     }
 
+    if (data.workspaceType === WorkspaceType.Discord) {
+      data.logTimelineItem.userDiscordId = data.methodId;
+    }
+
     const updatedLog: UserOnCallLogTimeline =
       await UserOnCallLogTimelineService.create({
         data: data.logTimelineItem,
@@ -4637,6 +4697,13 @@ export class Service extends ProjectReferencesService<Model> {
       channels.push("Mattermost");
     }
 
+    if (
+      notificationRuleItem.userDiscord?.discordUserId &&
+      notificationRuleItem.userDiscord?.isVerified
+    ) {
+      channels.push("Discord");
+    }
+
     if (notificationRuleItem.userWebhook?.webhookUrl) {
       channels.push("Webhook");
     }
@@ -5107,6 +5174,30 @@ export class Service extends ProjectReferencesService<Model> {
       rule.userMicrosoftTeams = userMicrosoftTeams;
       rule.userMicrosoftTeamsId = userMicrosoftTeams.id!;
       chosen.push({ channelName: "Microsoft Teams", rule: rule });
+    }
+
+    const userDiscord: UserDiscord | null = await UserDiscordService.findOneBy({
+      query: {
+        projectId: options.projectId,
+        userId: options.userId,
+        isVerified: true,
+      },
+      select: {
+        _id: true,
+        discordUserId: true,
+        discordUserName: true,
+        isVerified: true,
+      },
+      props: {
+        isRoot: true,
+      },
+    });
+
+    if (userDiscord && !notWorking.has(WorkspaceType.Discord)) {
+      const rule: Model = this.buildUnsavedFallbackRule(options);
+      rule.userDiscord = userDiscord;
+      rule.userDiscordId = userDiscord.id!;
+      chosen.push({ channelName: "Discord", rule: rule });
     }
 
     if (userMattermost && !notWorking.has(WorkspaceType.Mattermost)) {
@@ -8853,7 +8944,7 @@ export class Service extends ProjectReferencesService<Model> {
 
     if (!data.isOptOut && !data.hasNotificationMethod) {
       throw new BadDataException(
-        "Call, SMS, WhatsApp, Telegram, Slack, Microsoft Teams, Mattermost, Webhook, Custom Channel, Email, or Push notification is required",
+        "Call, SMS, WhatsApp, Telegram, Slack, Microsoft Teams, Mattermost, Discord, Webhook, Custom Channel, Email, or Push notification is required",
       );
     }
   }
@@ -9090,6 +9181,7 @@ export class Service extends ProjectReferencesService<Model> {
         userSlackId: true,
         userMicrosoftTeamsId: true,
         userMattermostId: true,
+        userDiscordId: true,
         userPushId: true,
         userWebhookId: true,
         customNotificationChannelId: true,
@@ -9361,6 +9453,7 @@ export class Service extends ProjectReferencesService<Model> {
         userSlackId: true,
         userMicrosoftTeamsId: true,
         userMattermostId: true,
+        userDiscordId: true,
         userPushId: true,
         userWebhookId: true,
         customNotificationChannelId: true,
@@ -9608,6 +9701,10 @@ export class Service extends ProjectReferencesService<Model> {
     if (descriptor.userMattermostId) {
       rule.userMattermostId = descriptor.userMattermostId;
     }
+
+    if (descriptor.userDiscordId) {
+      rule.userDiscordId = descriptor.userDiscordId;
+    }
     if (descriptor.userWebhookId) {
       rule.userWebhookId = descriptor.userWebhookId;
     }
@@ -9647,6 +9744,10 @@ export class Service extends ProjectReferencesService<Model> {
     }
     if (descriptor.userMattermostId) {
       query["userMattermostId"] = descriptor.userMattermostId;
+    }
+
+    if (descriptor.userDiscordId) {
+      query["userDiscordId"] = descriptor.userDiscordId;
     }
     if (descriptor.userWebhookId) {
       query["userWebhookId"] = descriptor.userWebhookId;
@@ -10126,6 +10227,13 @@ export class Service extends ProjectReferencesService<Model> {
         props: props,
       });
       isVerified = Boolean(row?.isVerified);
+    } else if (data.methodType === ReadinessMethodType.Discord) {
+      row = await UserDiscordService.findOneBy({
+        query: query,
+        select: { _id: true, userId: true, isVerified: true },
+        props: props,
+      });
+      isVerified = Boolean(row?.isVerified);
     } else if (data.methodType === ReadinessMethodType.Webhook) {
       row = await UserWebhookService.findOneBy({
         query: query,
@@ -10197,6 +10305,10 @@ export class Service extends ProjectReferencesService<Model> {
 
     if (methodType === ReadinessMethodType.Mattermost) {
       return rule.userMattermostId;
+    }
+
+    if (methodType === ReadinessMethodType.Discord) {
+      return rule.userDiscordId;
     }
 
     if (methodType === ReadinessMethodType.Webhook) {
@@ -10554,6 +10666,7 @@ export class Service extends ProjectReferencesService<Model> {
           userSlackId: true,
           userMicrosoftTeamsId: true,
           userMattermostId: true,
+          userDiscordId: true,
           userWebhookId: true,
           customNotificationChannelId: true,
         },

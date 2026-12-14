@@ -60,6 +60,8 @@ import PrivateRecordPublicNoteRule from "../Utils/Notes/PrivateRecordPublicNoteR
 import { PrivateRecordKind } from "../../Types/StatusPage/PrivateRecordPublicNotes";
 import { LIMIT_PER_PROJECT } from "../../Types/Database/LimitMax";
 import WorkspaceNotificationRuleService from "./WorkspaceNotificationRuleService";
+import DiscordResourceThreadService from "./DiscordResourceThreadService";
+import { DiscordResourceType } from "../../Models/DatabaseModels/DiscordResourceThread";
 import VideoCallRuleExecutor from "../Utils/VideoCall/VideoCallRuleExecutor";
 import { SemaphoreMutex } from "../Infrastructure/Semaphore";
 import StateChangeLock from "../Utils/StateChangeLock";
@@ -2030,6 +2032,7 @@ ${FeedMarkdown.asMarkdown(data.rootCause)}`.toString()
           },
           select: {
             _id: true,
+            projectId: true,
             incidentStateId: true,
           },
         });
@@ -2045,6 +2048,36 @@ ${FeedMarkdown.asMarkdown(data.rootCause)}`.toString()
           props: {
             isRoot: true,
           },
+        });
+      }
+
+      /*
+       * Leaving the final state is only possible by deleting its timeline
+       * entry: every backward state change is refused on create. So this is
+       * where a Discord thread archived on that state is reopened (HOM-42,
+       * F13). The gate is the effective state after the delete; removing an
+       * older entry leaves the resource final and must not reopen. Slack and
+       * Teams are untouched.
+       */
+      if (
+        incidentStateTimeline &&
+        incidentStateTimeline.projectId &&
+        incidentStateTimeline.incidentStateId &&
+        !(await this.isLastIncidentState({
+          projectId: incidentStateTimeline.projectId,
+          incidentStateId: incidentStateTimeline.incidentStateId,
+        }))
+      ) {
+        await DiscordResourceThreadService.reopenArchived({
+          projectId: incidentStateTimeline.projectId,
+          resource: {
+            resourceType: DiscordResourceType.Incident,
+            resourceId: incidentId,
+          },
+        }).catch((error: Error) => {
+          logger.error(`Error while reopening Discord thread: ${error}`, {
+            projectId: incidentStateTimeline.projectId?.toString(),
+          } as LogAttributes);
         });
       }
 

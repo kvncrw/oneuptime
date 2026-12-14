@@ -66,12 +66,14 @@ export function getOnCallSendFailedMessage(
 export type OnCallWorkspaceChannel =
   | OnCallPageChannel.Slack
   | OnCallPageChannel.MicrosoftTeams
-  | OnCallPageChannel.Mattermost;
+  | OnCallPageChannel.Mattermost
+  | OnCallPageChannel.Discord;
 
 const WORKSPACE_CHANNELS: ReadonlyArray<OnCallPageChannel> = [
   OnCallPageChannel.Slack,
   OnCallPageChannel.MicrosoftTeams,
   OnCallPageChannel.Mattermost,
+  OnCallPageChannel.Discord,
 ];
 
 export function isOnCallWorkspaceChannel(

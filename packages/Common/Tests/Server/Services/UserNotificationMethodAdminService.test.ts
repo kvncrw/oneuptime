@@ -10,6 +10,7 @@ import GlobalConfigService from "../../../Server/Services/GlobalConfigService";
 import ProjectService from "../../../Server/Services/ProjectService";
 import TeamMemberService from "../../../Server/Services/TeamMemberService";
 import UserCallService from "../../../Server/Services/UserCallService";
+import UserDiscordService from "../../../Server/Services/UserDiscordService";
 import UserEmailService from "../../../Server/Services/UserEmailService";
 import UserMattermostService from "../../../Server/Services/UserMattermostService";
 import UserMicrosoftTeamsService from "../../../Server/Services/UserMicrosoftTeamsService";
@@ -89,6 +90,8 @@ const RAW_TELEGRAM_HANDLE: string = "@janeops_oncall";
 const RAW_SLACK_USERNAME: string = "ops.jane.slack";
 const RAW_TEAMS_USERNAME: string = "Jane Ops (Teams)";
 const RAW_MATTERMOST_USERNAME: string = "jane.ops.mattermost";
+const RAW_DISCORD_USERNAME: string = "jane.ops.discord";
+const RAW_DISCORD_USER_ID: string = "412345678901234567";
 const RAW_WEBHOOK_NAME: string = "payments-hook";
 const RAW_DEVICE_NAME: string = "Jane's iPhone";
 
@@ -99,6 +102,8 @@ const ALL_RAW_VALUES: Array<string> = [
   RAW_SLACK_USERNAME,
   RAW_TEAMS_USERNAME,
   RAW_MATTERMOST_USERNAME,
+  RAW_DISCORD_USERNAME,
+  RAW_DISCORD_USER_ID,
   RAW_WEBHOOK_NAME,
   RAW_DEVICE_NAME,
 ];
@@ -123,6 +128,7 @@ let telegramFindBy: jest.SpyInstance;
 let slackFindBy: jest.SpyInstance;
 let microsoftTeamsFindBy: jest.SpyInstance;
 let mattermostFindBy: jest.SpyInstance;
+let discordFindBy: jest.SpyInstance;
 let webhookFindBy: jest.SpyInstance;
 
 let emailCreate: jest.SpyInstance;
@@ -136,6 +142,8 @@ let microsoftTeamsFindOneBy: jest.SpyInstance;
 let microsoftTeamsDelete: jest.SpyInstance;
 let mattermostFindOneBy: jest.SpyInstance;
 let mattermostDelete: jest.SpyInstance;
+let discordFindOneBy: jest.SpyInstance;
+let discordDelete: jest.SpyInstance;
 let deletionImpact: jest.SpyInstance;
 
 function props(): DatabaseCommonInteractionProps {
@@ -356,6 +364,9 @@ beforeEach(() => {
   mattermostFindBy = jest
     .spyOn(UserMattermostService, "findBy")
     .mockResolvedValue([buildMattermostRow()] as never);
+  discordFindBy = jest
+    .spyOn(UserDiscordService, "findBy")
+    .mockResolvedValue([buildDiscordRow()] as never);
   webhookFindBy = jest
     .spyOn(UserWebhookService, "findBy")
     .mockResolvedValue([buildWebhookRow()] as never);
@@ -379,6 +390,9 @@ beforeEach(() => {
   mattermostFindOneBy = jest
     .spyOn(UserMattermostService, "findOneBy")
     .mockResolvedValue(buildMattermostRow() as never);
+  discordFindOneBy = jest
+    .spyOn(UserDiscordService, "findOneBy")
+    .mockResolvedValue(buildDiscordRow() as never);
   jest.spyOn(UserWebhookService, "findOneBy").mockResolvedValue(null as never);
 
   emailCreate = jest
@@ -485,6 +499,9 @@ describe("listing", () => {
     expect(
       viewFor(methods, ReadinessMethodType.Mattermost).maskedIdentifier,
     ).toBe(`ja${IDENTIFIER_MASK}`);
+    expect(viewFor(methods, ReadinessMethodType.Discord).maskedIdentifier).toBe(
+      `ja${IDENTIFIER_MASK}`,
+    );
 
     // Born verified: the OAuth workspace link IS the verification.
     expect(viewFor(methods, ReadinessMethodType.Slack).isVerified).toBe(true);
@@ -494,6 +511,7 @@ describe("listing", () => {
     expect(viewFor(methods, ReadinessMethodType.Mattermost).isVerified).toBe(
       true,
     );
+    expect(viewFor(methods, ReadinessMethodType.Discord).isVerified).toBe(true);
 
     /*
      * Scanned as a whole rather than field by field, so a view that grew a raw
@@ -567,6 +585,7 @@ describe("listing", () => {
       slackFindBy,
       microsoftTeamsFindBy,
       mattermostFindBy,
+      discordFindBy,
       webhookFindBy,
     ]) {
       const call: any = spy.mock.calls[0]![0];
@@ -607,6 +626,9 @@ describe("listing", () => {
     expect(
       viewFor(methods, ReadinessMethodType.MicrosoftTeams).isAdminAddable,
     ).toBe(false);
+    expect(viewFor(methods, ReadinessMethodType.Discord).isAdminAddable).toBe(
+      false,
+    );
     expect(viewFor(methods, ReadinessMethodType.Webhook).isAdminAddable).toBe(
       false,
     );
@@ -657,6 +679,7 @@ describe("adding", () => {
       "Telegram",
       "Slack",
       "Microsoft Teams",
+      "Discord",
       "Webhook",
       "Carrier Pigeon",
     ]) {
@@ -1179,7 +1202,7 @@ describe("resending a verification code", () => {
   });
 
   test("refuses the workspace channels - the OAuth link is the verification, there is no code", async () => {
-    for (const methodType of ["Slack", "Microsoft Teams"]) {
+    for (const methodType of ["Slack", "Microsoft Teams", "Discord"]) {
       await expect(
         UserNotificationMethodAdminService.resendVerificationCodeForUser({
           projectId: projectId,

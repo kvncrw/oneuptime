@@ -36,6 +36,30 @@ const IntegrationsSettings: SettingGroupDefinition = {
       },
     },
     {
+      name: "DISCORD_APP_CLIENT_ID",
+      type: SettingType.String,
+      helm: "discordApp.clientId",
+      template: { value: "" },
+    },
+    {
+      name: "DISCORD_APP_CLIENT_SECRET",
+      type: SettingType.Secret,
+      helm: "discordApp.clientSecret",
+      template: { value: "" },
+    },
+    {
+      name: "DISCORD_BOT_TOKEN",
+      type: SettingType.Secret,
+      helm: "discordApp.botToken",
+      template: { value: "" },
+    },
+    {
+      name: "DISCORD_APP_PUBLIC_KEY",
+      type: SettingType.String,
+      helm: "discordApp.publicKey",
+      template: { value: "" },
+    },
+    {
       name: "MICROSOFT_TEAMS_APP_CLIENT_ID",
       type: SettingType.String,
       helm: "microsoftTeamsApp.clientId",

@@ -33,6 +33,10 @@ export function getAlertsBreadcrumbs(path: string): Array<Link> | undefined {
       "Alerts",
       "Workspace",
     ]),
+    ...BuildBreadcrumbLinksByTitles(
+      PageMap.ALERTS_WORKSPACE_CONNECTION_DISCORD,
+      ["Project", "Alerts", "Discord Connection"],
+    ),
     ...BuildBreadcrumbLinksByTitles(PageMap.ALERT_VIEW, [
       "Project",
       "Alerts",

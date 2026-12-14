@@ -46,6 +46,10 @@ export function getIncidentsBreadcrumbs(path: string): Array<Link> | undefined {
       "Incidents",
       "Workspace",
     ]),
+    ...BuildBreadcrumbLinksByTitles(
+      PageMap.INCIDENTS_WORKSPACE_CONNECTION_DISCORD,
+      ["Project", "Incidents", "Workspace Discord Connection"],
+    ),
     ...BuildBreadcrumbLinksByTitles(PageMap.INCIDENT_CREATE, [
       "Project",
       "Incidents",

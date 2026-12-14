@@ -10,6 +10,8 @@ import SlackUserNames from "./Slack/SlackUserNames";
 import MicrosoftTeamsUtil from "./MicrosoftTeams/MicrosoftTeams";
 import MattermostUtil from "./Mattermost/Mattermost";
 import MatrixUtil from "./Matrix/Matrix";
+import DiscordWorkspace from "./Discord/Discord";
+import DiscordHistory from "./Discord/DiscordHistory";
 import BadDataException from "../../../Types/Exception/BadDataException";
 import ObjectID from "../../../Types/ObjectID";
 import { MarkdownText, mdText } from "../../../Utils/Markdown/FeedMarkdown";
@@ -311,13 +313,12 @@ export default class WorkspaceUtil {
 
   @CaptureSpan()
   public static getAllWorkspaceTypes(): Array<WorkspaceType> {
-    const workspaceTypes: Array<WorkspaceType> = [];
-
-    for (const workspaceType in WorkspaceType) {
-      workspaceTypes.push(workspaceType as WorkspaceType);
-    }
-
-    return workspaceTypes;
+    // Enumerate only providers supported by getWorkspaceTypeUtil below.
+    return [
+      WorkspaceType.Slack,
+      WorkspaceType.MicrosoftTeams,
+      WorkspaceType.Discord,
+    ];
   }
 
   @CaptureSpan()
@@ -338,6 +339,10 @@ export default class WorkspaceUtil {
 
     if (workspaceType === WorkspaceType.Matrix) {
       return MatrixUtil;
+    }
+
+    if (workspaceType === WorkspaceType.Discord) {
+      return DiscordWorkspace;
     }
 
     throw new BadDataException(
@@ -660,6 +665,8 @@ export default class WorkspaceUtil {
     oldestTimestamp?: Date;
   }): Promise<Array<WorkspaceChannelMessage>> {
     switch (params.workspaceType) {
+      case WorkspaceType.Discord:
+        return await DiscordHistory.getChannelMessages(params);
       case WorkspaceType.Slack: {
         const slackParams: {
           channelId: string;

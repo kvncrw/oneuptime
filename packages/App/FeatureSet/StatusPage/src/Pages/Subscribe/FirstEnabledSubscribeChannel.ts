@@ -2,7 +2,7 @@ import PageMap from "../../Utils/PageMap";
 
 /*
  * First enabled subscriber channel in menu order (Email -> SMS -> Slack ->
- * Microsoft Teams -> Webhook). Used by the top NavBar's Subscribe tab and
+ * Microsoft Teams -> Discord -> Webhook). Used by the top NavBar's Subscribe tab and
  * by EmailSubscribe when email subscriptions are disabled on the page.
  *
  * Kept React-free and lightweight so NavBar's first-load bundle stays small.
@@ -12,6 +12,7 @@ export interface SubscribeChannelFlags {
   enableSMSSubscribers: boolean;
   enableSlackSubscribers?: boolean | undefined;
   enableMicrosoftTeamsSubscribers?: boolean | undefined;
+  enableDiscordSubscribers?: boolean | undefined;
   enableWebhookSubscribers?: boolean | undefined;
 }
 
@@ -46,6 +47,12 @@ export const getFirstEnabledSubscribePage: (data: {
       : PageMap.SUBSCRIBE_MICROSOFT_TEAMS;
   }
 
+  if (channels.enableDiscordSubscribers) {
+    return isPreview
+      ? PageMap.PREVIEW_SUBSCRIBE_DISCORD
+      : PageMap.SUBSCRIBE_DISCORD;
+  }
+
   if (channels.enableWebhookSubscribers) {
     return isPreview
       ? PageMap.PREVIEW_SUBSCRIBE_WEBHOOKS
@@ -64,6 +71,7 @@ export const getAllSubscribePages: (isPreview: boolean) => Array<PageMap> = (
         PageMap.PREVIEW_SUBSCRIBE_SMS,
         PageMap.PREVIEW_SUBSCRIBE_SLACK,
         PageMap.PREVIEW_SUBSCRIBE_MICROSOFT_TEAMS,
+        PageMap.PREVIEW_SUBSCRIBE_DISCORD,
         PageMap.PREVIEW_SUBSCRIBE_WEBHOOKS,
       ]
     : [
@@ -71,6 +79,7 @@ export const getAllSubscribePages: (isPreview: boolean) => Array<PageMap> = (
         PageMap.SUBSCRIBE_SMS,
         PageMap.SUBSCRIBE_SLACK,
         PageMap.SUBSCRIBE_MICROSOFT_TEAMS,
+        PageMap.SUBSCRIBE_DISCORD,
         PageMap.SUBSCRIBE_WEBHOOKS,
       ];
 };

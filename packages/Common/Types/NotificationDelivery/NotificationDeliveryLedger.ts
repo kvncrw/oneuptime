@@ -43,6 +43,7 @@ export enum NotificationDeliveryLedgerChannel {
   Slack = "slack",
   MicrosoftTeams = "microsoft_teams",
   Mattermost = "mattermost",
+  Discord = "discord",
   Matrix = "matrix",
   CustomChannel = "custom_channel",
   // No channel: an on-call policy's run that never started, so it paged nobody.
@@ -255,6 +256,7 @@ export const NOTIFICATION_DELIVERY_CHANNELS: ReadonlyArray<NotificationDeliveryL
     NotificationDeliveryLedgerChannel.Slack,
     NotificationDeliveryLedgerChannel.MicrosoftTeams,
     NotificationDeliveryLedgerChannel.Mattermost,
+    NotificationDeliveryLedgerChannel.Discord,
     NotificationDeliveryLedgerChannel.Matrix,
     NotificationDeliveryLedgerChannel.Webhook,
     NotificationDeliveryLedgerChannel.CustomChannel,
@@ -275,6 +277,7 @@ export const NOTIFICATION_DELIVERY_CHANNEL_NAMES: Readonly<
   [NotificationDeliveryLedgerChannel.MicrosoftTeams]:
     translationKey("Microsoft Teams"),
   [NotificationDeliveryLedgerChannel.Mattermost]: translationKey("Mattermost"),
+  [NotificationDeliveryLedgerChannel.Discord]: translationKey("Discord"),
   [NotificationDeliveryLedgerChannel.Matrix]: translationKey("Matrix"),
   [NotificationDeliveryLedgerChannel.CustomChannel]:
     translationKey("Custom channel"),

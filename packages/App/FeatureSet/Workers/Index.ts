@@ -365,6 +365,9 @@ import "./Jobs/Llm/EvaluateLlmCostBudgets";
 // LLM observability — reads of connected AI provider accounts and AI tools.
 import "./Jobs/LlmObservability/PullLlmConnections";
 
+// CI watch — ten-minute sweep of GitHub Actions runs the webhook may have missed.
+import "./Jobs/CiWatch/Reconcile";
+
 // Telemetry Monitors.
 import "./Jobs/TelemetryMonitor/ScheduleTelemetryMonitorEvaluations";
 import "./Jobs/DetectionRules/EvaluateDetectionRules";

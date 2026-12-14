@@ -46,6 +46,7 @@ import IncidentEpisodeFeedService from "Common/Server/Services/IncidentEpisodeFe
 import { IncidentEpisodeFeedEventType } from "Common/Models/DatabaseModels/IncidentEpisodeFeed";
 import { Blue500, Red500, Yellow500 } from "Common/Types/BrandColors";
 import SlackUtil from "Common/Server/Utils/Workspace/Slack/Slack";
+import DiscordWebhook from "Common/Server/Utils/Workspace/Discord/DiscordWebhook";
 import MicrosoftTeamsUtil from "Common/Server/Utils/Workspace/MicrosoftTeams/MicrosoftTeams";
 import StatusPageSubscriberWebhookUtil from "Common/Server/Utils/StatusPageSubscriberWebhook";
 import StatusPageResourceUtil from "Common/Server/Utils/StatusPageResource";
@@ -604,6 +605,15 @@ const notifySubscribersOfEpisodePublicNote: (data: {
             },
           ),
         ]);
+        const discordTemplate: StatusPageSubscriberNotificationTemplate | null =
+          await StatusPageSubscriberNotificationTemplateService.getTemplateForStatusPage(
+            {
+              statusPageId: statuspage.id!,
+              eventType: copy.templateEventType,
+              notificationMethod:
+                StatusPageSubscriberNotificationMethod.Discord,
+            },
+          );
 
         const resourcesAffectedString: string =
           StatusPageResourceUtil.getResourcesGroupedByGroupName(
@@ -1061,6 +1071,67 @@ const notifySubscribersOfEpisodePublicNote: (data: {
               });
               logger.debug(
                 `Slack notification sent to subscriber ${subscriber._id} for public note ${episodePublicNote.id}.`,
+                {
+                  projectId: episode.projectId?.toString(),
+                  incidentEpisodeId: episode.id?.toString(),
+                },
+              );
+            }
+
+            if (subscriber.discordIncomingWebhookUrl) {
+              const discordIncomingWebhookUrl: URL =
+                subscriber.discordIncomingWebhookUrl;
+              // send slack message here.
+              logger.debug(
+                `Sending Discord notification to subscriber ${subscriber._id} via incoming webhook for public note ${episodePublicNote.id}.`,
+                {
+                  projectId: episode.projectId?.toString(),
+                  incidentEpisodeId: episode.id?.toString(),
+                },
+              );
+
+              let markdownMessage: string;
+              if (discordTemplate?.templateBody) {
+                // Use custom template
+                markdownMessage =
+                  StatusPageSubscriberNotificationTemplateServiceClass.compileTemplate(
+                    discordTemplate.templateBody,
+                    subscriberMarkdownTemplateVariables,
+                  );
+              } else {
+                // OneUptime's own words, in the subscriber's language.
+                markdownMessage = writeInLanguage(
+                  language,
+                  (translator: Translator): string => {
+                    return SubscriberMessageText.incidentNoteChatMessage(
+                      translator,
+                      {
+                        title: episode.title,
+                        sentence: copy.chatNoteSentence,
+                        resourcesAffected: resourcesAffectedPlainText,
+                        severityName: episode.incidentSeverity?.name,
+                        note: episodePublicNote.note,
+                        statusPageUrl: statusPageURL,
+                        unsubscribeUrl: unsubscribeUrl,
+                      },
+                    );
+                  },
+                );
+              }
+
+              await deliveryRecord.deliver({
+                statusPage: statuspage,
+                method: StatusPageSubscriberNotificationMethod.Discord,
+                logAttributes: logAttributes,
+                send: () => {
+                  return DiscordWebhook.sendOrThrow({
+                    url: discordIncomingWebhookUrl,
+                    text: markdownMessage,
+                  });
+                },
+              });
+              logger.debug(
+                `Discord notification sent to subscriber ${subscriber._id} for public note ${episodePublicNote.id}.`,
                 {
                   projectId: episode.projectId?.toString(),
                   incidentEpisodeId: episode.id?.toString(),

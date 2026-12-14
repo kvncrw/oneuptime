@@ -153,6 +153,11 @@ const MicrosoftTeamsSubscribe: React.LazyExoticComponent<
 > = lazy(() => {
   return import("./Pages/Subscribe/MicrosoftTeamsSubscribe");
 });
+const DiscordSubscribe: React.LazyExoticComponent<
+  typeof import("./Pages/Subscribe/DiscordSubscribe").default
+> = lazy(() => {
+  return import("./Pages/Subscribe/DiscordSubscribe");
+});
 const WebhookSubscribe: React.LazyExoticComponent<
   typeof import("./Pages/Subscribe/WebhookSubscribe").default
 > = lazy(() => {
@@ -195,6 +200,8 @@ const App: () => JSX.Element = () => {
   const [enableSlackSubscribers, setenableSlackSubscribers] =
     useState<boolean>(false);
   const [enableMicrosoftTeamsSubscribers, setenableMicrosoftTeamsSubscribers] =
+    useState<boolean>(false);
+  const [enableDiscordSubscribers, setenableDiscordSubscribers] =
     useState<boolean>(false);
   const [enableWebhookSubscribers, setenableWebhookSubscribers] =
     useState<boolean>(false);
@@ -251,6 +258,7 @@ const App: () => JSX.Element = () => {
       enableEmailSubscribers={enableEmailSubscribers}
       enableSlackSubscribers={enableSlackSubscribers}
       enableMicrosoftTeamsSubscribers={enableMicrosoftTeamsSubscribers}
+      enableDiscordSubscribers={enableDiscordSubscribers}
       enableWebhookSubscribers={enableWebhookSubscribers}
       isPrivateStatusPage={isPrivateStatusPage}
       onLoadComplete={(masterpage: JSONObject) => {
@@ -331,6 +339,12 @@ const App: () => JSX.Element = () => {
             "statusPage.enableMicrosoftTeamsSubscribers",
           ) as boolean;
 
+        const enableDiscordSubscribers: boolean =
+          JSONFunctions.getJSONValueInPath(
+            masterpage || {},
+            "statusPage.enableDiscordSubscribers",
+          ) as boolean;
+
         const enableWebhookSubscribers: boolean =
           JSONFunctions.getJSONValueInPath(
             masterpage || {},
@@ -373,6 +387,9 @@ const App: () => JSX.Element = () => {
         );
         setenableWebhookSubscribers(
           enableWebhookSubscribers && !limitSubscribersToPrivateUsers,
+        );
+        setenableDiscordSubscribers(
+          enableDiscordSubscribers && !limitSubscribersToPrivateUsers,
         );
         setenableEmailSubscribers(enableEmailSubscribers);
 
@@ -694,6 +711,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -719,6 +737,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -753,6 +772,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -778,6 +798,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -851,6 +872,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -876,6 +898,33 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
+                enableWebhookSubscribers={enableWebhookSubscribers}
+              />
+            }
+          />
+
+          <PageRoute
+            path={RouteMap[PageMap.SUBSCRIBE_DISCORD]?.toString() || ""}
+            element={
+              <DiscordSubscribe
+                pageRoute={RouteMap[PageMap.SUBSCRIBE_DISCORD] as Route}
+                onLoadComplete={() => {
+                  onPageLoadComplete();
+                }}
+                allowSubscribersToChooseResources={
+                  allowSubscribersToChooseResources
+                }
+                allowSubscribersToChooseEventTypes={
+                  allowSubscriberToChooseEventTypes
+                }
+                enableEmailSubscribers={enableEmailSubscribers}
+                enableSMSSubscribers={enableSMSSubscribers}
+                enableSlackSubscribers={enableSlackSubscribers}
+                enableMicrosoftTeamsSubscribers={
+                  enableMicrosoftTeamsSubscribers
+                }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -901,6 +950,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -941,6 +991,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -970,6 +1021,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -999,6 +1051,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -1024,6 +1077,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -1049,6 +1103,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -1079,6 +1134,33 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
+                enableWebhookSubscribers={enableWebhookSubscribers}
+              />
+            }
+          />
+
+          <PageRoute
+            path={RouteMap[PageMap.PREVIEW_SUBSCRIBE_DISCORD]?.toString() || ""}
+            element={
+              <DiscordSubscribe
+                onLoadComplete={() => {
+                  onPageLoadComplete();
+                }}
+                allowSubscribersToChooseEventTypes={
+                  allowSubscriberToChooseEventTypes
+                }
+                pageRoute={RouteMap[PageMap.PREVIEW_SUBSCRIBE_DISCORD] as Route}
+                allowSubscribersToChooseResources={
+                  allowSubscribersToChooseResources
+                }
+                enableEmailSubscribers={enableEmailSubscribers}
+                enableSMSSubscribers={enableSMSSubscribers}
+                enableSlackSubscribers={enableSlackSubscribers}
+                enableMicrosoftTeamsSubscribers={
+                  enableMicrosoftTeamsSubscribers
+                }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }
@@ -1108,6 +1190,7 @@ const App: () => JSX.Element = () => {
                 enableMicrosoftTeamsSubscribers={
                   enableMicrosoftTeamsSubscribers
                 }
+                enableDiscordSubscribers={enableDiscordSubscribers}
                 enableWebhookSubscribers={enableWebhookSubscribers}
               />
             }

@@ -105,6 +105,7 @@ export interface ComponentProps {
   enableSMSSubscribers: boolean;
   enableSlackSubscribers?: boolean;
   enableMicrosoftTeamsSubscribers?: boolean;
+  enableDiscordSubscribers?: boolean;
   enableWebhookSubscribers?: boolean;
 }
 
@@ -606,6 +607,7 @@ const DashboardMasterPage: FunctionComponent<ComponentProps> = (
       props.enableSMSSubscribers ||
       props.enableSlackSubscribers ||
       props.enableMicrosoftTeamsSubscribers ||
+      props.enableDiscordSubscribers ||
       props.enableWebhookSubscribers)
   ) {
     const firstEnabledSubscribePage: PageMap | null =
@@ -616,6 +618,7 @@ const DashboardMasterPage: FunctionComponent<ComponentProps> = (
           enableSlackSubscribers: props.enableSlackSubscribers,
           enableMicrosoftTeamsSubscribers:
             props.enableMicrosoftTeamsSubscribers,
+          enableDiscordSubscribers: props.enableDiscordSubscribers,
           enableWebhookSubscribers: props.enableWebhookSubscribers,
         },
         isPreview: props.isPreview,
@@ -686,6 +689,7 @@ const DashboardMasterPage: FunctionComponent<ComponentProps> = (
             enableMicrosoftTeamsSubscribers={
               props.enableMicrosoftTeamsSubscribers || false
             }
+            enableDiscordSubscribers={props.enableDiscordSubscribers || false}
             enableWebhookSubscribers={props.enableWebhookSubscribers || false}
             showIncidentsOnStatusPage={
               statusPage?.showIncidentsOnStatusPage || false

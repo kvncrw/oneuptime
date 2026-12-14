@@ -366,6 +366,7 @@ const WORKSPACE_RULE_PAGES: Readonly<Record<WorkspaceType, PageMap>> = {
     PageMap.INCIDENTS_WORKSPACE_CONNECTION_MICROSOFT_TEAMS,
   [WorkspaceType.Mattermost]: PageMap.INCIDENTS_WORKSPACE_CONNECTION_MATTERMOST,
   [WorkspaceType.Matrix]: PageMap.INCIDENTS_WORKSPACE_CONNECTION_MATRIX,
+  [WorkspaceType.Discord]: PageMap.INCIDENTS_WORKSPACE_CONNECTION_DISCORD,
 };
 
 // Where a workspace is connected again, by the finding's subject (#12939).
@@ -374,6 +375,7 @@ const WORKSPACE_CONNECTION_PAGES: Readonly<Record<WorkspaceType, PageMap>> = {
   [WorkspaceType.MicrosoftTeams]: PageMap.SETTINGS_MICROSOFT_TEAMS_INTEGRATION,
   [WorkspaceType.Mattermost]: PageMap.SETTINGS_MATTERMOST_INTEGRATION,
   [WorkspaceType.Matrix]: PageMap.SETTINGS_MATRIX_INTEGRATION,
+  [WorkspaceType.Discord]: PageMap.SETTINGS_DISCORD_INTEGRATION,
 };
 
 // The pages a fix opens by the finding's subject, its WorkspaceType.

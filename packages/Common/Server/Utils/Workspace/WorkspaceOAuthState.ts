@@ -20,6 +20,8 @@ import ConnectCallbackUtil, {
  * Google Meet callback.
  */
 export enum WorkspaceOAuthFlow {
+  DiscordInstall = "DiscordInstall",
+  DiscordUserSignIn = "DiscordUserSignIn",
   SlackInstall = "SlackInstall",
   SlackUserSignIn = "SlackUserSignIn",
   MicrosoftTeamsUserSignIn = "MicrosoftTeamsUserSignIn",

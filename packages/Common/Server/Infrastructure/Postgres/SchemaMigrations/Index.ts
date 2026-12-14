@@ -296,6 +296,13 @@ import { AddUserMattermost1808992670000 } from "./1808992670000-AddUserMattermos
 import { AddUserMattermostIndexesAndKeys1808992680000 } from "./1808992680000-AddUserMattermostIndexesAndKeys";
 import { AddUserNotificationSettingAlertByMattermost1808992950000 } from "./1808992950000-AddUserNotificationSettingAlertByMattermost";
 import { AddScheduledMaintenanceCloudResources1808994417000 } from "./1808994417000-AddScheduledMaintenanceCloudResources";
+import { AddUserDiscord1795100000000 } from "./1795100000000-AddUserDiscord";
+import { AddUserDiscordUniqueMethod1795100000001 } from "./1795100000001-AddUserDiscordUniqueMethod";
+import { AddDiscordResourceThread1795200000000 } from "./1795200000000-AddDiscordResourceThread";
+import { AddDiscordResourceThreadRetiredThreadIds1795200000001 } from "./1795200000001-AddDiscordResourceThreadRetiredThreadIds";
+import { AddDiscordStatusPageSubscribers1795300000000 } from "./1795300000000-AddDiscordStatusPageSubscribers";
+import { AddDiscordInteractionReceipt1795400000000 } from "./1795400000000-AddDiscordInteractionReceipt";
+import { AddCiWatch1795500000000 } from "./1795500000000-AddCiWatch";
 import { AddConfigurableRuleCriteria1792500000000 } from "./1792500000000-AddConfigurableRuleCriteria";
 import { AddGoogleSecOpsDiagnostics1792300000000 } from "./1792300000000-AddGoogleSecOpsDiagnostics";
 import { AddIncomingCallPolicyPhoneNumbers1792600000000 } from "./1792600000000-AddIncomingCallPolicyPhoneNumbers";
@@ -1386,6 +1393,7 @@ import { AddAlertEpisodeFlappingIndex1809349010000 } from "./1809349010000-AddAl
 import { AddAgentlessHostCollection1809350000000 } from "./1809350000000-AddAgentlessHostCollection";
 import { AddAgentlessHostCollectionIndexesAndKeys1809350010000 } from "./1809350010000-AddAgentlessHostCollectionIndexesAndKeys";
 import { OptimizeAlertAndIncidentCountIndexes1809351000000 } from "./1809351000000-OptimizeAlertAndIncidentCountIndexes";
+import { AddDiscordAndCiWatchAuditColumns1809352000000 } from "./1809352000000-AddDiscordAndCiWatchAuditColumns";
 
 export default [
   InitialMigration,
@@ -2776,4 +2784,12 @@ export default [
   AddAgentlessHostCollection1809350000000,
   AddAgentlessHostCollectionIndexesAndKeys1809350010000,
   OptimizeAlertAndIncidentCountIndexes1809351000000,
+  AddUserDiscord1795100000000,
+  AddUserDiscordUniqueMethod1795100000001,
+  AddDiscordResourceThread1795200000000,
+  AddDiscordResourceThreadRetiredThreadIds1795200000001,
+  AddDiscordStatusPageSubscribers1795300000000,
+  AddDiscordInteractionReceipt1795400000000,
+  AddCiWatch1795500000000,
+  AddDiscordAndCiWatchAuditColumns1809352000000,
 ];

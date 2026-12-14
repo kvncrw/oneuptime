@@ -23,7 +23,7 @@ export interface WorkspaceRuleProductDefinition {
   label: string;
   eventTypes: ReadonlyArray<NotificationRuleEventType>;
   defaultEventType: NotificationRuleEventType;
-  routes: Readonly<Record<WorkspaceType, PageMap>>;
+  routes: Readonly<Partial<Record<WorkspaceType, PageMap>>>;
 }
 
 export const WORKSPACE_RULE_PRODUCTS: ReadonlyArray<WorkspaceRuleProductDefinition> =
@@ -43,6 +43,7 @@ export const WORKSPACE_RULE_PRODUCTS: ReadonlyArray<WorkspaceRuleProductDefiniti
         [WorkspaceType.Mattermost]:
           PageMap.INCIDENTS_WORKSPACE_CONNECTION_MATTERMOST,
         [WorkspaceType.Matrix]: PageMap.INCIDENTS_WORKSPACE_CONNECTION_MATRIX,
+        [WorkspaceType.Discord]: PageMap.INCIDENTS_WORKSPACE_CONNECTION_DISCORD,
       },
     },
     {
@@ -60,6 +61,7 @@ export const WORKSPACE_RULE_PRODUCTS: ReadonlyArray<WorkspaceRuleProductDefiniti
         [WorkspaceType.Mattermost]:
           PageMap.ALERTS_WORKSPACE_CONNECTION_MATTERMOST,
         [WorkspaceType.Matrix]: PageMap.ALERTS_WORKSPACE_CONNECTION_MATRIX,
+        [WorkspaceType.Discord]: PageMap.ALERTS_WORKSPACE_CONNECTION_DISCORD,
       },
     },
     {
@@ -74,6 +76,7 @@ export const WORKSPACE_RULE_PRODUCTS: ReadonlyArray<WorkspaceRuleProductDefiniti
         [WorkspaceType.Mattermost]:
           PageMap.MONITORS_WORKSPACE_CONNECTION_MATTERMOST,
         [WorkspaceType.Matrix]: PageMap.MONITORS_WORKSPACE_CONNECTION_MATRIX,
+        [WorkspaceType.Discord]: PageMap.MONITORS_WORKSPACE_CONNECTION_DISCORD,
       },
     },
     {
@@ -89,6 +92,8 @@ export const WORKSPACE_RULE_PRODUCTS: ReadonlyArray<WorkspaceRuleProductDefiniti
           PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_MATTERMOST,
         [WorkspaceType.Matrix]:
           PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_MATRIX,
+        [WorkspaceType.Discord]:
+          PageMap.ON_CALL_DUTY_WORKSPACE_CONNECTION_DISCORD,
       },
     },
     {
@@ -105,6 +110,8 @@ export const WORKSPACE_RULE_PRODUCTS: ReadonlyArray<WorkspaceRuleProductDefiniti
           PageMap.SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_MATTERMOST,
         [WorkspaceType.Matrix]:
           PageMap.SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_MATRIX,
+        [WorkspaceType.Discord]:
+          PageMap.SCHEDULED_MAINTENANCE_EVENTS_WORKSPACE_CONNECTION_DISCORD,
       },
     },
     {

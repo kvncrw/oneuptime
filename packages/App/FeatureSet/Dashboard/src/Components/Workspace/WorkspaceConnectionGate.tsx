@@ -39,7 +39,7 @@ export const WorkspaceNotConnected: FunctionComponent<NotConnectedProps> = (
       size={EmptyStateSize.Page}
       id={`workspace-not-connected-${props.workspaceType}`}
       icon={copy.icon}
-      logo={copy.logo}
+      {...(copy.logo ? { logo: copy.logo } : { icon: copy.icon })}
       title={copy.notConnectedTitle}
       description={copy.notConnectedDescription}
       footer={

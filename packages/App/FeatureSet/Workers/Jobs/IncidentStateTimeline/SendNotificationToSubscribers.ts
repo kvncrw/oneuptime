@@ -45,6 +45,7 @@ import IncidentFeedService from "Common/Server/Services/IncidentFeedService";
 import { IncidentFeedEventType } from "Common/Models/DatabaseModels/IncidentFeed";
 import { Blue500, Red500, Yellow500 } from "Common/Types/BrandColors";
 import SlackUtil from "Common/Server/Utils/Workspace/Slack/Slack";
+import DiscordWebhook from "Common/Server/Utils/Workspace/Discord/DiscordWebhook";
 import MicrosoftTeamsUtil from "Common/Server/Utils/Workspace/MicrosoftTeams/MicrosoftTeams";
 import StatusPageSubscriberWebhookUtil from "Common/Server/Utils/StatusPageSubscriberWebhook";
 import IncidentTemplateVariableBuilder, {
@@ -521,6 +522,16 @@ RunCron(
                   },
                 ),
               ]);
+              const discordTemplate: StatusPageSubscriberNotificationTemplate | null =
+                await StatusPageSubscriberNotificationTemplateService.getTemplateForStatusPage(
+                  {
+                    statusPageId: statuspage.id!,
+                    eventType:
+                      StatusPageSubscriberNotificationEventType.SubscriberIncidentStateChanged,
+                    notificationMethod:
+                      StatusPageSubscriberNotificationMethod.Discord,
+                  },
+                );
 
               /*
                * Every variable SubscriberNotificationTemplateVariables advertises
@@ -1010,6 +1021,60 @@ RunCron(
                     });
                     logger.debug(
                       `Slack notification sent to subscriber ${subscriber._id} for incident state timeline ${incidentStateTimeline.id}.`,
+                      logAttributes,
+                    );
+                  }
+
+                  if (subscriber.discordIncomingWebhookUrl) {
+                    const discordIncomingWebhookUrl: URL =
+                      subscriber.discordIncomingWebhookUrl;
+
+                    let discordTitle: string;
+                    if (discordTemplate?.templateBody) {
+                      // Use custom template
+                      discordTitle =
+                        StatusPageSubscriberNotificationTemplateServiceClass.compileTemplate(
+                          discordTemplate.templateBody,
+                          subscriberMarkdownTemplateVariables,
+                        );
+                      await incidentTemplateVariables.recordFieldsUsedBy([
+                        discordTemplate.templateBody,
+                      ]);
+                    } else {
+                      // OneUptime's own words, in the subscriber's language.
+                      discordTitle = writeInLanguage(
+                        language,
+                        (translator: Translator): string => {
+                          return SubscriberMessageText.incidentStateChangeChatMessage(
+                            translator,
+                            {
+                              title: incident.title,
+                              resourcesAffected: resourcesAffectedPlainText,
+                              severityName: incident.incidentSeverity?.name,
+                              stateName: incidentStateName,
+                              customFields: chatCustomFields,
+                              statusPageUrl: statusPageURL,
+                              unsubscribeUrl: unsubscribeUrl,
+                            },
+                          );
+                        },
+                      );
+                      await incidentTemplateVariables.recordIncludedFieldsSent();
+                    }
+
+                    await deliveryRecord.deliver({
+                      statusPage: statuspage,
+                      method: StatusPageSubscriberNotificationMethod.Discord,
+                      logAttributes: logAttributes,
+                      send: () => {
+                        return DiscordWebhook.sendOrThrow({
+                          url: discordIncomingWebhookUrl,
+                          text: discordTitle,
+                        });
+                      },
+                    });
+                    logger.debug(
+                      `Discord notification sent to subscriber ${subscriber._id} for incident state timeline ${incidentStateTimeline.id}.`,
                       logAttributes,
                     );
                   }

@@ -15,7 +15,7 @@ export interface WorkspaceConnectionCopy {
   // The workspace's mark where an icon goes: a button, a menu.
   icon: IconProp;
   // Its official logo: on its tile on the Workspace page, and when it is not connected.
-  logo: ProviderLogo;
+  logo?: ProviderLogo | undefined;
   // What connecting it gives you, in a sentence.
   description: string;
   // Where a project connects it: its Project Settings page.
@@ -63,6 +63,18 @@ export const WORKSPACE_CONNECTION_COPY: Readonly<
     notConnectedTitle: translationKey("Mattermost is not connected yet!"),
     notConnectedDescription: translationKey(
       "Connect your Mattermost server to this project, then choose here which notifications are posted to which channels.",
+    ),
+  },
+  [WorkspaceType.Discord]: {
+    name: "Discord",
+    icon: IconProp.Discord,
+    description:
+      "Post notifications to your Discord channels and act on them from Discord.",
+    settingsPage: PageMap.SETTINGS_DISCORD_INTEGRATION,
+    connectTitle: translationKey("Connect Discord"),
+    notConnectedTitle: translationKey("Discord is not connected yet!"),
+    notConnectedDescription: translationKey(
+      "Connect your Discord server, then choose which notifications go to each channel.",
     ),
   },
   [WorkspaceType.Matrix]: {

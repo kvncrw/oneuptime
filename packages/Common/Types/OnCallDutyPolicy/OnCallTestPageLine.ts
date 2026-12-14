@@ -76,7 +76,8 @@ export type OnCallTestPageNotVerifiedChannel =
   | OnCallPageChannel.Telegram
   | OnCallPageChannel.Slack
   | OnCallPageChannel.MicrosoftTeams
-  | OnCallPageChannel.Mattermost;
+  | OnCallPageChannel.Mattermost
+  | OnCallPageChannel.Discord;
 
 /*
  * How each line is written: around the method's address for an email or a
@@ -118,6 +119,10 @@ const NOT_VERIFIED_LINES: Readonly<
   [OnCallPageChannel.Mattermost]: {
     whole:
       "Mattermost message not sent because the Mattermost account is not verified.",
+  },
+  [OnCallPageChannel.Discord]: {
+    whole:
+      "Discord message not sent because the Discord account is not verified.",
   },
 };
 
