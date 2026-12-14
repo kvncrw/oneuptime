@@ -383,40 +383,42 @@ const DiscordIntegration: FunctionComponent<ComponentProps> = (
                 "Register both OAuth callback URLs in the Discord developer portal. Set the interaction endpoint separately.",
               )}
             </p>
-            <p>
-              {translator.translateText("Application ID")}{" "}
-              {String(
-                config["applicationId"] ||
-                  translator.translateText("Not configured"),
-              )}
-            </p>
-            <p>
-              {translator.translateText("Install callback")}{" "}
-              <code>
+            <dl className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-[max-content_minmax(0,1fr)]">
+              <dt>{translator.translateText("Application ID")}</dt>
+              <dd>
                 {String(
-                  config["installCallbackUrl"] ||
-                    translator.translateText("Unavailable"),
+                  config["applicationId"] ||
+                    translator.translateText("Not configured"),
                 )}
-              </code>
-            </p>
-            <p>
-              {translator.translateText("Account callback")}{" "}
-              <code>
-                {String(
-                  config["userCallbackUrl"] ||
-                    translator.translateText("Unavailable"),
-                )}
-              </code>
-            </p>
-            <p>
-              {translator.translateText("Interaction endpoint")}{" "}
-              <code>
-                {String(
-                  config["interactionUrl"] ||
-                    translator.translateText("Unavailable"),
-                )}
-              </code>
-            </p>
+              </dd>
+              <dt>{translator.translateText("Install callback")}</dt>
+              <dd className="break-all">
+                <code>
+                  {String(
+                    config["installCallbackUrl"] ||
+                      translator.translateText("Unavailable"),
+                  )}
+                </code>
+              </dd>
+              <dt>{translator.translateText("Account callback")}</dt>
+              <dd className="break-all">
+                <code>
+                  {String(
+                    config["userCallbackUrl"] ||
+                      translator.translateText("Unavailable"),
+                  )}
+                </code>
+              </dd>
+              <dt>{translator.translateText("Interaction endpoint")}</dt>
+              <dd className="break-all">
+                <code>
+                  {String(
+                    config["interactionUrl"] ||
+                      translator.translateText("Unavailable"),
+                  )}
+                </code>
+              </dd>
+            </dl>
             <Link
               to={new Route("/docs/self-hosted/discord-integration")}
               openInNewTab={true}
