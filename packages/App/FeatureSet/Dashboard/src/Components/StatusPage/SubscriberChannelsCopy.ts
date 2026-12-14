@@ -36,6 +36,7 @@ export type SubscriberChannelColumn =
   | "enableSmsSubscribers"
   | "enableSlackSubscribers"
   | "enableMicrosoftTeamsSubscribers"
+  | "enableDiscordSubscribers"
   | "enableWebhookSubscribers";
 
 // The columns the Channels card switches: the five channels and the page.
@@ -147,6 +148,21 @@ export const SUBSCRIBER_CHANNELS: ReadonlyArray<SubscriberChannelDefinition> = [
     ),
     listSwitchOnDescription: translationKey(
       "On: visitors can subscribe with Microsoft Teams on the status page.",
+    ),
+  },
+  {
+    method: StatusPageSubscriberNotificationMethod.Discord,
+    column: "enableDiscordSubscribers",
+    title: translationKey("Discord"),
+    description: translationKey(
+      "Visitors get updates in a Discord channel, through its incoming webhook.",
+    ),
+    listSwitchTitle: translationKey("Discord Subscriptions"),
+    listSwitchOffDescription: translationKey(
+      "Off for this status page: visitors can't subscribe with Discord. Subscribers your team adds here still get updates.",
+    ),
+    listSwitchOnDescription: translationKey(
+      "On: visitors can subscribe with Discord on the status page.",
     ),
   },
   {

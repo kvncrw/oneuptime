@@ -96,6 +96,7 @@ const ALLOWED_HOOK_WRITES: Record<string, string> = {
     " The hook also narrows the query itself before it releases any phone number.",
   "TeamService.ts#onBeforeDelete": CASCADE_REASON,
   "UserCallService.ts#onBeforeDelete": CASCADE_REASON,
+  "UserDiscordService.ts#onBeforeDelete": CASCADE_REASON,
   "UserEmailService.ts#onBeforeDelete": CASCADE_REASON,
   "UserMattermostService.ts#onBeforeDelete": CASCADE_REASON,
   "UserMicrosoftTeamsService.ts#onBeforeDelete": CASCADE_REASON,

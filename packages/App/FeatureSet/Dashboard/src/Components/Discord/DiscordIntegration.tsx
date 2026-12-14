@@ -1,3 +1,5 @@
+import useTranslator from "Common/UI/Utils/UseTranslator";
+import { Translator } from "Common/UI/Utils/TranslateTemplate";
 import React, {
   FunctionComponent,
   ReactElement,
@@ -11,7 +13,7 @@ import Dropdown, {
   DropdownValue,
 } from "Common/UI/Components/Dropdown/Dropdown";
 import ErrorMessage from "Common/UI/Components/ErrorMessage/ErrorMessage";
-import PageLoader from "Common/UI/Components/Loader/PageLoader";
+import DetailListSkeleton from "Common/UI/Components/Skeleton/DetailListSkeleton";
 import Link from "Common/UI/Components/Link/Link";
 import API from "Common/UI/Utils/API/API";
 import ModelAPI from "Common/UI/Utils/ModelAPI/ModelAPI";
@@ -40,6 +42,7 @@ export interface ComponentProps {
 const DiscordIntegration: FunctionComponent<ComponentProps> = (
   props: ComponentProps,
 ): ReactElement => {
+  const translator: Translator = useTranslator();
   const [loading, setLoading] = useState<boolean>(true);
   const [busy, setBusy] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
@@ -177,7 +180,7 @@ const DiscordIntegration: FunctionComponent<ComponentProps> = (
   };
 
   if (loading) {
-    return <PageLoader isVisible={true} />;
+    return <DetailListSkeleton />;
   }
   const enabled: boolean = config["enabled"] === true;
   const selected: DropdownOption | undefined = channels.find(
@@ -286,17 +289,26 @@ const DiscordIntegration: FunctionComponent<ComponentProps> = (
                 setSaved(false);
               }}
             />
-            {channelId && !selected && <p>Configured channel: {channelId}.</p>}
+            {channelId && !selected && (
+              <p>
+                {translator.translateTemplate(
+                  "Configured channel is {{channelId}}.",
+                  { channelId },
+                )}
+              </p>
+            )}
             {!canManage && (
               <p>
-                Only project owners, administrators, and members can change the
-                incident channel.
+                {translator.translateText(
+                  "Only project owners, administrators, and members can change the incident channel.",
+                )}
               </p>
             )}
             {canManage && !channels.length && (
               <p>
-                No eligible text channels are available. Check the bot&apos;s
-                channel and thread permissions, then retry.
+                {translator.translateText(
+                  "No eligible text channels are available. Check the bot's channel and thread permissions, then retry.",
+                )}
               </p>
             )}
             <Button
@@ -322,7 +334,11 @@ const DiscordIntegration: FunctionComponent<ComponentProps> = (
                 });
               }}
             />
-            {saved && <p role="status">Incident channel saved.</p>}
+            {saved && (
+              <p role="status">
+                {translator.translateText("Incident channel saved.")}
+              </p>
+            )}
           </div>
         </Card>
       )}
@@ -334,8 +350,9 @@ const DiscordIntegration: FunctionComponent<ComponentProps> = (
           <p>{userName}</p>
           {!project && (
             <p>
-              Connect a Discord server in project settings before linking your
-              account.
+              {translator.translateText(
+                "Connect a Discord server in project settings before linking your account.",
+              )}
             </p>
           )}
           <Button
@@ -365,32 +382,49 @@ const DiscordIntegration: FunctionComponent<ComponentProps> = (
         <Card title="Discord application setup">
           <div className="space-y-2">
             <p>
-              Register both OAuth callback URLs in the Discord developer portal.
-              Set the interaction endpoint separately.
+              {translator.translateText(
+                "Register both OAuth callback URLs in the Discord developer portal. Set the interaction endpoint separately.",
+              )}
             </p>
             <p>
-              Application ID:{" "}
-              {String(config["applicationId"] || "Not configured")}
+              {translator.translateText("Application ID")}{" "}
+              {String(
+                config["applicationId"] ||
+                  translator.translateText("Not configured"),
+              )}
             </p>
             <p>
-              Install callback:{" "}
+              {translator.translateText("Install callback")}{" "}
               <code>
-                {String(config["installCallbackUrl"] || "Unavailable")}
+                {String(
+                  config["installCallbackUrl"] ||
+                    translator.translateText("Unavailable"),
+                )}
               </code>
             </p>
             <p>
-              Account callback:{" "}
-              <code>{String(config["userCallbackUrl"] || "Unavailable")}</code>
+              {translator.translateText("Account callback")}{" "}
+              <code>
+                {String(
+                  config["userCallbackUrl"] ||
+                    translator.translateText("Unavailable"),
+                )}
+              </code>
             </p>
             <p>
-              Interaction endpoint:{" "}
-              <code>{String(config["interactionUrl"] || "Unavailable")}</code>
+              {translator.translateText("Interaction endpoint")}{" "}
+              <code>
+                {String(
+                  config["interactionUrl"] ||
+                    translator.translateText("Unavailable"),
+                )}
+              </code>
             </p>
             <Link
               to={new Route("/docs/self-hosted/discord-integration")}
               openInNewTab={true}
             >
-              Discord setup guide
+              {translator.translateText("Discord setup guide")}
             </Link>
           </div>
         </Card>

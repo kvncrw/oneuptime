@@ -1,3 +1,4 @@
+import { mdText } from "../../Utils/Markdown/FeedMarkdown";
 import ProjectMilestoneService from "./ProjectMilestoneService";
 import ActivationMilestone from "../../Types/Analytics/ActivationMilestone";
 import { PROJECT_SMTP_CONFIG_SEND_SELECT } from "../Utils/Mail/ProjectSmtpConfigSelect";
@@ -2455,7 +2456,9 @@ export class Service extends ProjectReferencesService<Model> {
         slackIncomingWebhookUrl: true,
         slackWorkspaceName: true,
         microsoftTeamsIncomingWebhookUrl: true,
+        discordIncomingWebhookUrl: true,
         microsoftTeamsWorkspaceName: true,
+        discordChannelName: true,
         subscriberWebhook: true,
       },
     });
@@ -2485,6 +2488,7 @@ export class Service extends ProjectReferencesService<Model> {
         subscriberPhone: true,
         slackWorkspaceName: true,
         microsoftTeamsWorkspaceName: true,
+        discordChannelName: true,
         subscriberWebhook: true,
         statusPageResources: true,
         isSubscribedToAllResources: true,
@@ -2589,7 +2593,9 @@ export class Service extends ProjectReferencesService<Model> {
         slackIncomingWebhookUrl: true,
         slackWorkspaceName: true,
         microsoftTeamsIncomingWebhookUrl: true,
+        discordIncomingWebhookUrl: true,
         microsoftTeamsWorkspaceName: true,
+        discordChannelName: true,
         subscriberWebhook: true,
       },
       props: {
@@ -3333,7 +3339,8 @@ export class Service extends ProjectReferencesService<Model> {
       logger.debug("Sending Discord notification for new subscriber.", {
         projectId: createdItem.projectId?.toString(),
       } as LogAttributes);
-      const discordMessage: string = `## 📢 New Subscription to ${statusPageName}
+      const discordMessage: string =
+        mdText`## 📢 New Subscription to ${statusPageName}
 
 **You have successfully subscribed to receive status updates!**
 
@@ -3346,7 +3353,7 @@ You will receive real-time notifications for:
 • Service announcements
 • Status updates
 
-Stay informed about service availability! 🚀`;
+Stay informed about service availability! 🚀`.toString();
 
       /*
        * DiscordWebhook.send resolves with HTTPErrorResponse on an HTTP
@@ -4933,7 +4940,8 @@ Stay informed about service availability! 🚀`;
     );
 
     // Create markdown message for Discord
-    const markdownMessage: string = `## Test Notification - ${statusPageName}
+    const markdownMessage: string =
+      mdText`## Test Notification - ${statusPageName}
 
 **This is a test notification from OneUptime.**
 
@@ -4945,7 +4953,7 @@ You will receive real-time notifications for:
 - Status Updates
 - Announcements
 
-[View Status Page](${statusPageURL})`;
+[View Status Page](${statusPageURL})`.toString();
 
     /*
      * DiscordWebhook.send resolves with HTTPErrorResponse on an HTTP

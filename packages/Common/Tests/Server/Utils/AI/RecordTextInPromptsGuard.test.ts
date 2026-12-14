@@ -42,6 +42,7 @@ const REPOSITORY_ROOT: string = path.resolve(__dirname, "../../../../../..");
 // Where prompts are built from records (rule A).
 const PROMPT_BUILDER_ROOTS: Array<string> = [
   "packages/Common/Server/Utils/AI",
+  "packages/Common/Server/Utils/CiWatch",
   "packages/Common/Server/Types/Workflow/Components/AI",
   "packages/App/FeatureSet/Runbook/Services/AIStepExecutor.ts",
 ];
@@ -151,6 +152,12 @@ const ALLOWED: Array<AllowedField> = [
  * text it sends is held (rule B).
  */
 const PROMPT_BUILDERS: Record<string, string> = {
+  "packages/Common/Server/Utils/CiWatch/CiWatchActions.ts":
+    "Reviews bounded workflow and log evidence for the requested assessment.",
+  "packages/Common/Server/Utils/CiWatch/CiWatchAnalysis.ts":
+    "Summarizes bounded log and event evidence for an alert.",
+  "packages/Common/Server/Utils/CiWatch/CiWatchAstra.ts":
+    "Interprets a member's request against the workflow state as data.",
   "packages/Common/Server/Services/IncidentService.ts":
     "The postmortem draft: IncidentAIContextBuilder.formatIncidentContextForPostmortem, every field a draftField.",
   "packages/Common/Server/API/IncidentAPI.ts":

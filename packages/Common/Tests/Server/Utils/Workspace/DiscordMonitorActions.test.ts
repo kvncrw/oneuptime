@@ -1,13 +1,5 @@
 import Monitor from "../../../../Models/DatabaseModels/Monitor";
-import ScheduledMaintenance from "../../../../Models/DatabaseModels/ScheduledMaintenance";
-import ScheduledMaintenanceState from "../../../../Models/DatabaseModels/ScheduledMaintenanceState";
-import ScheduledMaintenanceInternalNote from "../../../../Models/DatabaseModels/ScheduledMaintenanceInternalNote";
-import ScheduledMaintenancePublicNote from "../../../../Models/DatabaseModels/ScheduledMaintenancePublicNote";
 import MonitorService from "../../../../Server/Services/MonitorService";
-import ScheduledMaintenanceService from "../../../../Server/Services/ScheduledMaintenanceService";
-import ScheduledMaintenanceStateService from "../../../../Server/Services/ScheduledMaintenanceStateService";
-import ScheduledMaintenanceInternalNoteService from "../../../../Server/Services/ScheduledMaintenanceInternalNoteService";
-import ScheduledMaintenancePublicNoteService from "../../../../Server/Services/ScheduledMaintenancePublicNoteService";
 import WorkspaceActionAuthorization from "../../../../Server/Utils/Workspace/WorkspaceActionAuthorization";
 import { DiscordMonitorActionModule } from "../../../../Server/Utils/Workspace/Discord/Actions/Monitor";
 import {
@@ -71,27 +63,6 @@ beforeEach((): void => {
   jest
     .spyOn(WorkspaceActionAuthorization, "getProjectMemberProps")
     .mockResolvedValue(props);
-  jest
-    .spyOn(ScheduledMaintenanceService, "findOneBy")
-    .mockResolvedValue(new ScheduledMaintenance());
-  jest
-    .spyOn(ScheduledMaintenanceStateService, "findOneBy")
-    .mockResolvedValue(new ScheduledMaintenanceState());
-  jest
-    .spyOn(ScheduledMaintenanceService, "markScheduledMaintenanceAsOngoing")
-    .mockResolvedValue(new ScheduledMaintenance());
-  jest
-    .spyOn(ScheduledMaintenanceService, "markScheduledMaintenanceAsComplete")
-    .mockResolvedValue(new ScheduledMaintenance());
-  jest
-    .spyOn(ScheduledMaintenanceService, "changeScheduledMaintenanceState")
-    .mockResolvedValue();
-  jest
-    .spyOn(ScheduledMaintenanceInternalNoteService, "addNote")
-    .mockResolvedValue(new ScheduledMaintenanceInternalNote());
-  jest
-    .spyOn(ScheduledMaintenancePublicNoteService, "addNote")
-    .mockResolvedValue(new ScheduledMaintenancePublicNote());
   jest.spyOn(MonitorService, "findOneBy").mockResolvedValue(new Monitor());
   jest.spyOn(MonitorService, "updateOneBy").mockResolvedValue(1);
 });

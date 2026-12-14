@@ -183,6 +183,7 @@ const OLD_PAGES: Array<[string, string, string]> = [
     "MicrosoftTeamsSubscribers.tsx",
     "channel=microsoft-teams",
   ],
+  ["discord-subscribers", "DiscordSubscribers.tsx", "channel=discord"],
   ["webhook-subscribers", "WebhookSubscribers.tsx", "channel=webhook"],
 ];
 
@@ -233,7 +234,7 @@ afterEach(() => {
 });
 
 describe("the old per-channel subscriber pages' URLs", () => {
-  test("are exactly the five pages the tabs replaced", () => {
+  test("are exactly the six pages the tabs replaced", () => {
     expect(Object.keys(MOVED_SUBSCRIBER_LIST_PATHS)).toEqual(
       OLD_PAGES.map(([oldPath]: [string, string, string]): string => {
         return oldPath;

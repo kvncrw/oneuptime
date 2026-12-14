@@ -46,7 +46,11 @@ for (const [name, input] of [
 ]) {
   const body = input
     .replaceAll("/tmp/", "/var/cache/oneuptime/")
-    .replaceAll("RUN mkdir ", "RUN mkdir -p ");
+    .replaceAll("RUN mkdir ", "RUN mkdir -p ")
+    .replace(
+      /^RUN npm run compile$/m,
+      "RUN NODE_OPTIONS=--max-old-space-size=8192 npm run compile",
+    );
   if (
     body.includes("{{") ||
     /^RUN apk/m.test(body) ||

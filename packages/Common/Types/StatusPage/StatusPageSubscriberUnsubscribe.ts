@@ -91,6 +91,7 @@ export enum StatusPageSubscriberUnsubscribeChannel {
   SMS = "SMS",
   Slack = "Slack",
   MicrosoftTeams = "MicrosoftTeams",
+  Discord = "Discord",
   Webhook = "Webhook",
 }
 
@@ -134,6 +135,12 @@ export interface StatusPageSubscriberContactFields {
     | null
     | undefined;
   microsoftTeamsWorkspaceName?: string | null | undefined;
+  discordIncomingWebhookUrl?:
+    | { toString(): string }
+    | string
+    | null
+    | undefined;
+  discordChannelName?: string | null | undefined;
   subscriberWebhook?: { toString(): string } | string | null | undefined;
 }
 
@@ -403,6 +410,16 @@ export default class StatusPageSubscriberUnsubscribe {
       return {
         channel: StatusPageSubscriberUnsubscribeChannel.MicrosoftTeams,
         contact: text(subscriber.microsoftTeamsWorkspaceName),
+      };
+    }
+
+    if (
+      text(subscriber.discordIncomingWebhookUrl) ||
+      text(subscriber.discordChannelName)
+    ) {
+      return {
+        channel: StatusPageSubscriberUnsubscribeChannel.Discord,
+        contact: text(subscriber.discordChannelName),
       };
     }
 

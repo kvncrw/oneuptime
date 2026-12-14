@@ -22,6 +22,7 @@ enum StatusPageSubscriberChannel {
   SMS = "sms",
   Slack = "slack",
   MicrosoftTeams = "microsoft-teams",
+  Discord = "discord",
   Webhook = "webhook",
 }
 
@@ -32,6 +33,7 @@ export const STATUS_PAGE_SUBSCRIBER_CHANNELS: ReadonlyArray<StatusPageSubscriber
     StatusPageSubscriberChannel.SMS,
     StatusPageSubscriberChannel.Slack,
     StatusPageSubscriberChannel.MicrosoftTeams,
+    StatusPageSubscriberChannel.Discord,
     StatusPageSubscriberChannel.Webhook,
   ];
 
@@ -55,6 +57,7 @@ export const MOVED_SUBSCRIBER_LIST_PATHS: Readonly<
   "sms-subscribers": StatusPageSubscriberChannel.SMS,
   "slack-subscribers": StatusPageSubscriberChannel.Slack,
   "microsoft-teams-subscribers": StatusPageSubscriberChannel.MicrosoftTeams,
+  "discord-subscribers": StatusPageSubscriberChannel.Discord,
   "webhook-subscribers": StatusPageSubscriberChannel.Webhook,
 };
 
@@ -106,6 +109,8 @@ const CHANNEL_BY_UNSUBSCRIBE_CHANNEL: Readonly<
     StatusPageSubscriberChannel.Slack,
   [StatusPageSubscriberUnsubscribeChannel.MicrosoftTeams]:
     StatusPageSubscriberChannel.MicrosoftTeams,
+  [StatusPageSubscriberUnsubscribeChannel.Discord]:
+    StatusPageSubscriberChannel.Discord,
   [StatusPageSubscriberUnsubscribeChannel.Webhook]:
     StatusPageSubscriberChannel.Webhook,
 };

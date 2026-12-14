@@ -1629,7 +1629,7 @@ describe("UserNotificationRuleService.runWorkspaceRulesForOnCallNotification", (
     // The record has a channel unless a test says otherwise.
     jest
       .spyOn(DiscordResourceThreadService, "channelsForResource")
-      .mockResolvedValue([]);
+      .mockResolvedValue({ active: [], fenced: [] });
     incidentChannels = jest
       .spyOn(IncidentService, "getWorkspaceChannelForIncident")
       .mockResolvedValue([{ id: "C0INC", name: "incident-1" }] as never);
@@ -2130,6 +2130,9 @@ describe("WorkspaceNotificationRuleService.getNotificationRulesWhereOnCallIsTrue
         return [];
       }) as never);
 
+    jest
+      .spyOn(DiscordResourceThreadService, "channelsForResource")
+      .mockResolvedValue({ active: [], fenced: [] });
     incidentChannels = jest
       .spyOn(IncidentService, "getWorkspaceChannelForIncident")
       .mockImplementation((async (data: { workspaceType?: WorkspaceType }) => {
@@ -2166,8 +2169,7 @@ describe("WorkspaceNotificationRuleService.getNotificationRulesWhereOnCallIsTrue
         },
       );
 
-    // Read for each of the four workspaces, as before: Matrix too, since #13453.
-    expect(incidentChannels).toHaveBeenCalledTimes(4);
+    expect(incidentChannels).toHaveBeenCalledTimes(5);
     incidentChannels.mockClear();
 
     const handedIn: Array<{ id?: ObjectID | null | undefined }> =

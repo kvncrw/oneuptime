@@ -1,3 +1,7 @@
+import SubscribeConfirmation, {
+  SubscribeConfirmationTone,
+} from "../../Components/Subscribe/SubscribeConfirmation";
+import IconProp from "Common/Types/Icon/IconProp";
 import Page from "../../Components/Page/Page";
 import API from "../../Utils/API";
 import { STATUS_PAGE_API_URL } from "../../Utils/Config";
@@ -5,10 +9,15 @@ import StatusPageModelAPI from "../../Utils/ModelAPI";
 import PageMap from "../../Utils/PageMap";
 import RouteMap, { RouteUtil } from "../../Utils/RouteMap";
 import StatusPageUtil from "../../Utils/StatusPage";
+import {
+  getCachedSubscribeResources,
+  getOrFetchSubscribeResources,
+} from "../../Utils/SubscribeResourceCache";
 import SubscribeSideMenu from "./SideMenu";
 import {
   SubscribePageProps,
   getSubscribePreferenceFields,
+  isSubscribeChannelMenuShown,
 } from "./SubscribePageUtils";
 import Route from "Common/Types/API/Route";
 import Tabs from "Common/UI/Components/Tabs/Tabs";
@@ -51,41 +60,58 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
   const [isManageLinkRequested, setIsManageLinkRequested] =
     useState<boolean>(false);
   /*
-   * Start in the loading state when the effect below is actually going to
-   * fetch. Starting at false rendered the whole form, then swapped it for a
-   * loader, then rendered it again — a visible flash on a page the reader is
-   * already looking at. It must stay false when the fetch is skipped, or the
-   * loader would never clear.
+   * The status page this tab shows: the page this form subscribes to, in
+   * the address it posts to and in what it sends - never a page another tab
+   * opened since (#5277). Checked below, before anything is drawn.
+   */
+  const id: ObjectID = StatusPageUtil.getStatusPageId() as ObjectID;
+  const cachedResources: CategoryCheckboxOptionsAndCategories | null =
+    getCachedSubscribeResources(id);
+
+  /*
+   * Start in the loading state only when the effect below actually needs to
+   * fetch. When this status page's resources are already cached from another
+   * subscribe channel, render the form immediately with zero skeleton flicker.
    */
   const [isLaoding, setIsLoading] = useState<boolean>(
-    Boolean(props.allowSubscribersToChooseResources),
+    Boolean(props.allowSubscribersToChooseResources) && !cachedResources,
   );
-
-  const id: ObjectID = StatusPageUtil.getStatusPageId() as ObjectID;
 
   const [
     categoryCheckboxOptionsAndCategories,
     setCategoryCheckboxOptionsAndCategories,
-  ] = useState<CategoryCheckboxOptionsAndCategories>({
-    categories: [],
-    options: [],
-  });
+  ] = useState<CategoryCheckboxOptionsAndCategories>(
+    cachedResources || {
+      categories: [],
+      options: [],
+    },
+  );
 
   const [error, setError] = useState<string | undefined>(undefined);
 
   const fetchCheckboxOptionsAndCategories: PromiseVoidFunction =
     async (): Promise<void> => {
       try {
+        const cached: CategoryCheckboxOptionsAndCategories | null =
+          getCachedSubscribeResources(id);
+        if (cached) {
+          setCategoryCheckboxOptionsAndCategories(cached);
+          setIsLoading(false);
+          return;
+        }
+
         setIsLoading(true);
 
         const result: CategoryCheckboxOptionsAndCategories =
-          await SubscriberUtil.getCategoryCheckboxPropsBasedOnResources(
-            id,
-            URL.fromString(STATUS_PAGE_API_URL.toString()).addRoute(
-              `/resources/${id.toString()}`,
-            ),
-            StatusPageModelAPI,
-          );
+          await getOrFetchSubscribeResources(id, () => {
+            return SubscriberUtil.getCategoryCheckboxPropsBasedOnResources(
+              id,
+              URL.fromString(STATUS_PAGE_API_URL.toString()).addRoute(
+                `/resources/${id.toString()}`,
+              ),
+              StatusPageModelAPI,
+            );
+          });
 
         setCategoryCheckboxOptionsAndCategories(result);
       } catch (err) {
@@ -122,6 +148,7 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
       fieldType: FormFieldSchemaType.Text,
       required: true,
       placeholder: t("subscribe.discord.channelNamePlaceholder"),
+      isPlaceholderTranslated: true,
     },
     {
       field: {
@@ -132,7 +159,9 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
       fieldType: FormFieldSchemaType.URL,
       required: true,
       placeholder: t("subscribe.discord.webhookUrlPlaceholder"),
+      isPlaceholderTranslated: true,
     },
+    // On a page that lets subscribers choose: Preferences, folded.
     ...getSubscribePreferenceFields({
       allowSubscribersToChooseResources: Boolean(
         props.allowSubscribersToChooseResources,
@@ -164,6 +193,7 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
           formType={FormType.Create}
           submitButtonText={t("subscribe.submit")}
           onBeforeCreate={async (item: StatusPageSubscriber) => {
+            // The page the request goes to: the one this form was drawn for.
             item.statusPageId = id;
             return item;
           }}
@@ -193,6 +223,7 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
               fieldType: FormFieldSchemaType.Text,
               required: true,
               placeholder: t("subscribe.discord.channelNamePlaceholder"),
+              isPlaceholderTranslated: true,
             },
           ]}
           createOrUpdateApiUrl={URL.fromString(
@@ -202,6 +233,7 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
           formType={FormType.Create}
           submitButtonText={t("subscribe.sendManagementLink")}
           onBeforeCreate={async (item: StatusPageSubscriber) => {
+            // The page the request goes to: the one this form was drawn for.
             item.statusPageId = id;
             return item;
           }}
@@ -216,9 +248,11 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
   return (
     <Page
       title={t("subscribe.title")}
+      isTitleTranslated={true}
       breadcrumbLinks={[
         {
           title: t("nav.overview"),
+          isTitleTranslated: true,
           to: RouteUtil.populateRouteParams(
             StatusPageUtil.isPreviewPage()
               ? (RouteMap[PageMap.PREVIEW_OVERVIEW] as Route)
@@ -227,6 +261,7 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
         },
         {
           title: t("subscribe.title"),
+          isTitleTranslated: true,
           to: RouteUtil.populateRouteParams(
             StatusPageUtil.isPreviewPage()
               ? (RouteMap[PageMap.PREVIEW_SUBSCRIBE_DISCORD] as Route)
@@ -235,17 +270,23 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
         },
       ]}
       sideMenu={
-        <SubscribeSideMenu
-          isPreviewStatusPage={Boolean(StatusPageUtil.isPreviewPage())}
-          enableSlackSubscribers={props.enableSlackSubscribers}
-          enableEmailSubscribers={props.enableEmailSubscribers}
-          enableSMSSubscribers={props.enableSMSSubscribers}
-          enableMicrosoftTeamsSubscribers={
-            props.enableMicrosoftTeamsSubscribers
-          }
-          enableDiscordSubscribers={props.enableDiscordSubscribers}
-          enableWebhookSubscribers={props.enableWebhookSubscribers}
-        />
+        /*
+         * The channels, only when there is more than one to pick
+         * from (isSubscribeChannelMenuShown).
+         */
+        isSubscribeChannelMenuShown(props) ? (
+          <SubscribeSideMenu
+            isPreviewStatusPage={Boolean(StatusPageUtil.isPreviewPage())}
+            enableSlackSubscribers={props.enableSlackSubscribers}
+            enableEmailSubscribers={props.enableEmailSubscribers}
+            enableSMSSubscribers={props.enableSMSSubscribers}
+            enableMicrosoftTeamsSubscribers={
+              props.enableMicrosoftTeamsSubscribers
+            }
+            enableDiscordSubscribers={props.enableDiscordSubscribers}
+            enableWebhookSubscribers={props.enableWebhookSubscribers}
+          />
+        ) : undefined
       }
     >
       {isLaoding ? <FormSkeleton /> : <></>}
@@ -256,15 +297,19 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
         <div className="justify-center">
           <div>
             {isSuccess && (
-              <p className="text-center text-gray-400 mb-20 mt-20">
-                {t("subscribe.subscribedSuccessfully")}
-              </p>
+              <SubscribeConfirmation
+                message={t("subscribe.subscribedSuccessfully")}
+                icon={IconProp.CheckCircle}
+                tone={SubscribeConfirmationTone.Done}
+              />
             )}
 
             {isManageLinkRequested && (
-              <p className="text-center text-gray-400 mb-20 mt-20">
-                {t("subscribe.manageLinkSent")}
-              </p>
+              <SubscribeConfirmation
+                message={t("subscribe.manageLinkSent")}
+                icon={IconProp.Link}
+                tone={SubscribeConfirmationTone.NextStep}
+              />
             )}
 
             {!isSuccess && !isManageLinkRequested ? (
@@ -275,6 +320,7 @@ const SubscribePage: FunctionComponent<ComponentProps> = (
                 >
                   <Tabs
                     label={t("subscribe.discord.title")}
+                    wrap={true}
                     tabs={[
                       {
                         name: t("subscribe.newSubscription"),

@@ -316,6 +316,7 @@
       "channelSms": "Номер телефона",
       "channelSlack": "Рабочее пространство Slack",
       "channelMicrosoftTeams": "Рабочее пространство Microsoft Teams",
+      "channelDiscord": "Discord",
       "channelWebhook": "Вебхук",
       "channelWithColon": "{{channel}}:",
       "addedByTeamWarning": "Эту подписку добавила команда, которая ведёт эту страницу статуса. Если это общий адрес, например список рассылки, после отписки эти уведомления перестанут получать все, кто их получает, а команда будет об этом уведомлена.",

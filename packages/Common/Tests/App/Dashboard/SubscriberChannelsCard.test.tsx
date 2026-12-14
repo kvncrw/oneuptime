@@ -184,7 +184,7 @@ async function renderCard(): Promise<void> {
 
 async function loaded(): Promise<void> {
   await waitFor(() => {
-    expect(screen.getAllByRole("switch")).toHaveLength(6);
+    expect(screen.getAllByRole("switch")).toHaveLength(7);
   });
 }
 
@@ -207,7 +207,7 @@ function channel(
 }
 
 describe("reading the status page", () => {
-  test("asks for this page's six subscription columns and nothing else", async () => {
+  test("asks for this page's seven subscription columns and nothing else", async () => {
     await renderCard();
     await loaded();
 
@@ -224,6 +224,7 @@ describe("reading the status page", () => {
       enableSmsSubscribers: true,
       enableSlackSubscribers: true,
       enableMicrosoftTeamsSubscribers: true,
+      enableDiscordSubscribers: true,
       enableWebhookSubscribers: true,
     });
   });
@@ -263,6 +264,7 @@ describe("reading the status page", () => {
       "enableSmsSubscribers",
       "enableSlackSubscribers",
       "enableMicrosoftTeamsSubscribers",
+      "enableDiscordSubscribers",
       "enableWebhookSubscribers",
     ]);
   });
@@ -309,6 +311,7 @@ describe("reading the status page", () => {
       "enableSmsSubscribers",
       "enableSlackSubscribers",
       "enableMicrosoftTeamsSubscribers",
+      "enableDiscordSubscribers",
       "enableWebhookSubscribers",
     ] as Array<SubscriptionSwitchColumn>) {
       expect(switchFor(column)).toHaveAttribute("aria-checked", "false");
@@ -758,6 +761,7 @@ describe("plans", () => {
     for (const column of [
       "enableSlackSubscribers",
       "enableMicrosoftTeamsSubscribers",
+      "enableDiscordSubscribers",
       "enableWebhookSubscribers",
     ] as Array<SubscriptionSwitchColumn>) {
       expect(within(rowFor(column)).getByTestId("pill")).toHaveTextContent(

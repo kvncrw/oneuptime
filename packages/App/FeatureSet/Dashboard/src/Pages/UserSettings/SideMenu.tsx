@@ -36,6 +36,7 @@ const DashboardSideMenu: () => ReactElement = (): ReactElement => {
       microsoftTeams: PageMap.USER_SETTINGS_MICROSOFT_TEAMS_INTEGRATION,
       mattermost: PageMap.USER_SETTINGS_MATTERMOST_INTEGRATION,
       matrix: PageMap.USER_SETTINGS_MATRIX_INTEGRATION,
+      discord: PageMap.USER_SETTINGS_DISCORD_INTEGRATION,
     });
 
   /*

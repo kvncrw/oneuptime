@@ -316,6 +316,7 @@
       "channelSms": "फ़ोन नंबर",
       "channelSlack": "Slack वर्कस्पेस",
       "channelMicrosoftTeams": "Microsoft Teams वर्कस्पेस",
+      "channelDiscord": "Discord",
       "channelWebhook": "वेबहुक",
       "channelWithColon": "{{channel}}:",
       "addedByTeamWarning": "यह सदस्यता इस स्थिति पृष्ठ को चलाने वाली टीम ने जोड़ी थी। अगर यह कोई साझा पता है, जैसे मेलिंग सूची, तो सदस्यता समाप्त करने पर इसे पाने वाले सभी लोगों को ये सूचनाएँ मिलना बंद हो जाएँगी, और टीम को इसकी जानकारी दी जाएगी।",

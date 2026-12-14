@@ -89,6 +89,8 @@ const CHANNEL_LABEL_KEYS: Record<
     "subscribe.unsubscribe.channelSlack",
   [StatusPageSubscriberUnsubscribeChannel.MicrosoftTeams]:
     "subscribe.unsubscribe.channelMicrosoftTeams",
+  [StatusPageSubscriberUnsubscribeChannel.Discord]:
+    "subscribe.unsubscribe.channelDiscord",
   [StatusPageSubscriberUnsubscribeChannel.Webhook]:
     "subscribe.unsubscribe.channelWebhook",
 };

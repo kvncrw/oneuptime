@@ -1,3 +1,4 @@
+import Toast from "Common/UI/Utils/Toast";
 import ProjectUtil from "Common/UI/Utils/Project";
 import HTTPErrorResponse from "Common/Types/API/HTTPErrorResponse";
 import HTTPResponse from "Common/Types/API/HTTPResponse";
@@ -99,10 +100,17 @@ const Discord: () => JSX.Element = (): ReactElement => {
         setTestResult(API.getFriendlyMessage(response));
       } else {
         const data: JSONObject = response.data as JSONObject;
-        setTestResult(
-          (data["statusMessage"] as string) ||
-            "Test message sent. Check your Discord direct messages.",
-        );
+        const message: string =
+          typeof data["statusMessage"] === "string"
+            ? data["statusMessage"]
+            : "";
+        if (data["ok"] === true) {
+          Toast.success(
+            message || "Test message sent. Check your Discord direct messages.",
+          );
+        } else {
+          setTestResult(message || "Test message not sent");
+        }
       }
     } catch (err) {
       setTestResult(API.getFriendlyMessage(err));
@@ -214,7 +222,7 @@ const Discord: () => JSX.Element = (): ReactElement => {
 
       {testResult ? (
         <ConfirmModal
-          title={`Test Message`}
+          title="Test message not sent"
           description={testResult}
           submitButtonText={"Close"}
           isLoading={isTestLoading}

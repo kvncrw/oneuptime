@@ -1,4 +1,3 @@
-import StatusPagesViewDiscordSubscribers from "../Pages/StatusPages/View/DiscordSubscribers";
 import ComponentProps from "../Pages/PageComponentProps";
 import StatusPageViewLayout from "../Pages/StatusPages/View/Layout";
 import PageMap from "../Utils/PageMap";
@@ -835,20 +834,6 @@ const StatusPagesRoutes: FunctionComponent<ComponentProps> = (
                 RouteMap[
                   PageMap.STATUS_PAGE_VIEW_MONITOR_GROUP_RULE_VIEW
                 ] as Route
-              }
-            />
-          }
-        />
-
-        <PageRoute
-          path={RouteUtil.getLastPathForKey(
-            PageMap.STATUS_PAGE_VIEW_DISCORD_SUBSCRIBERS,
-          )}
-          element={
-            <StatusPagesViewDiscordSubscribers
-              {...props}
-              pageRoute={
-                RouteMap[PageMap.STATUS_PAGE_VIEW_DISCORD_SUBSCRIBERS] as Route
               }
             />
           }

@@ -1,3 +1,4 @@
+import { DiscordCiWatchActionModule } from "../../../Server/Utils/Workspace/Discord/Actions/CiWatch";
 import DiscordAPI from "../../../Server/API/DiscordAPI";
 import PublicDashboardRateLimit, {
   PublicDashboardRateLimitOutcome,
@@ -303,6 +304,7 @@ describe("Discord signed interaction route", () => {
           "../../../Server/Utils/Workspace/Discord/Actions/Monitor",
         ) as { DiscordMonitorActionModule: unknown }
       ).DiscordMonitorActionModule,
+      DiscordCiWatchActionModule,
     ]);
   });
 

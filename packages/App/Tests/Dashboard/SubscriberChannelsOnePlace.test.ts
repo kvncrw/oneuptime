@@ -66,6 +66,7 @@ const CHANNEL_KEYS: Array<{
   { key: "Email", method: StatusPageSubscriberNotificationMethod.Email },
   { key: "SMS", method: StatusPageSubscriberNotificationMethod.SMS },
   { key: "Slack", method: StatusPageSubscriberNotificationMethod.Slack },
+  { key: "Discord", method: StatusPageSubscriberNotificationMethod.Discord },
   {
     key: "MicrosoftTeams",
     method: StatusPageSubscriberNotificationMethod.MicrosoftTeams,
@@ -142,10 +143,10 @@ function readLocale(locale: string): Record<string, unknown> {
 }
 
 const COLUMN_PATTERN: RegExp =
-  /\b(showSubscriberPageOnStatusPage|enable(?:Email|Sms|Slack|MicrosoftTeams|Webhook)Subscribers)\b/g;
+  /\b(showSubscriberPageOnStatusPage|enable(?:Email|Sms|Slack|MicrosoftTeams|Discord|Webhook)Subscribers)\b/g;
 
 describe("the channels", () => {
-  test("are the five ways a status page sends to subscribers, each once", () => {
+  test("are the six ways a status page sends to subscribers, each once", () => {
     expect(
       SUBSCRIBER_CHANNELS.map((channel: SubscriberChannelDefinition) => {
         return channel.method;
@@ -160,6 +161,7 @@ describe("the channels", () => {
       StatusPageSubscriberChannel.SMS,
       StatusPageSubscriberChannel.Slack,
       StatusPageSubscriberChannel.MicrosoftTeams,
+      StatusPageSubscriberChannel.Discord,
       StatusPageSubscriberChannel.Webhook,
     ]);
     expect(readDashboard(LIST_CHANNELS_FILE)).toContain(
@@ -175,6 +177,7 @@ describe("the channels", () => {
       StatusPageSubscriberNotificationMethod.SMS,
       StatusPageSubscriberNotificationMethod.Slack,
       StatusPageSubscriberNotificationMethod.MicrosoftTeams,
+      StatusPageSubscriberNotificationMethod.Discord,
       StatusPageSubscriberNotificationMethod.Webhook,
     ]);
 

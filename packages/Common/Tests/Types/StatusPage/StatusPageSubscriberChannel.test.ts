@@ -18,12 +18,13 @@ import { StatusPageSubscriberUnsubscribeChannel } from "../../../Types/StatusPag
  */
 
 describe("the channels", () => {
-  test("are the five tabs, in the order the Subscribe page offers them, Email first", () => {
+  test("are the six tabs, in the order the Subscribe page offers them, Email first", () => {
     expect([...STATUS_PAGE_SUBSCRIBER_CHANNELS]).toEqual([
       "email",
       "sms",
       "slack",
       "microsoft-teams",
+      "discord",
       "webhook",
     ]);
     expect(DEFAULT_STATUS_PAGE_SUBSCRIBER_CHANNEL).toBe(
@@ -63,12 +64,13 @@ describe("the channels", () => {
 });
 
 describe("the old per-channel addresses", () => {
-  test("are the five pages the tabs replaced, each forwarding to its own tab", () => {
+  test("are the six pages the tabs replaced, each forwarding to its own tab", () => {
     expect(MOVED_SUBSCRIBER_LIST_PATHS).toEqual({
       "email-subscribers": StatusPageSubscriberChannel.Email,
       "sms-subscribers": StatusPageSubscriberChannel.SMS,
       "slack-subscribers": StatusPageSubscriberChannel.Slack,
       "microsoft-teams-subscribers": StatusPageSubscriberChannel.MicrosoftTeams,
+      "discord-subscribers": StatusPageSubscriberChannel.Discord,
       "webhook-subscribers": StatusPageSubscriberChannel.Webhook,
     });
   });
@@ -97,6 +99,10 @@ describe("the server's emails", () => {
     [
       StatusPageSubscriberUnsubscribeChannel.MicrosoftTeams,
       StatusPageSubscriberChannel.MicrosoftTeams,
+    ],
+    [
+      StatusPageSubscriberUnsubscribeChannel.Discord,
+      StatusPageSubscriberChannel.Discord,
     ],
     [
       StatusPageSubscriberUnsubscribeChannel.Webhook,

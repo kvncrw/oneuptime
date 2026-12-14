@@ -316,6 +316,7 @@
       "channelSms": "Número de teléfono",
       "channelSlack": "Espacio de trabajo de Slack",
       "channelMicrosoftTeams": "Espacio de trabajo de Microsoft Teams",
+      "channelDiscord": "Discord",
       "channelWebhook": "Webhook",
       "channelWithColon": "{{channel}}:",
       "addedByTeamWarning": "Esta suscripción la añadió el equipo que gestiona esta página de estado. Si es una dirección compartida, como una lista de correo, al cancelarla dejarán de recibir estas notificaciones todas las personas que las reciben, y se avisará al equipo.",

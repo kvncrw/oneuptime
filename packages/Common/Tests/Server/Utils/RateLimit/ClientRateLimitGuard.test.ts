@@ -138,6 +138,8 @@ const COUNTERS_NOT_KEYED_ON_A_CLIENT: Record<string, string> = {
  * reads the address only for what it records.
  */
 const ADDRESS_READERS_THAT_DO_NOT_COUNT: Record<string, string> = {
+  "packages/Common/Server/API/DiscordAPI.ts":
+    "passes the setup request's address to PublicDashboardRateLimit, which counts its IPv6 /64 through ClientRateLimitCounter. Signed interactions use the application and guild instead.",
   "packages/Common/Server/Utils/Express.ts":
     "defines getClientIp, the address requests are recorded and logged with",
   "packages/Common/Server/API/SecurityBlockAPI.ts":

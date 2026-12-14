@@ -14,6 +14,8 @@ import AlertInternalNoteService from "../../../../Server/Services/AlertInternalN
 import IncidentEpisodePublicNoteService from "../../../../Server/Services/IncidentEpisodePublicNoteService";
 import IncidentEpisodeInternalNoteService from "../../../../Server/Services/IncidentEpisodeInternalNoteService";
 import AlertEpisodeInternalNoteService from "../../../../Server/Services/AlertEpisodeInternalNoteService";
+import WorkspaceMemberActions from "../../../../Server/Utils/Workspace/WorkspaceMemberActions";
+import { WorkspaceEventType } from "../../../../Server/Utils/Workspace/WorkspaceEventType";
 import WorkspaceActionAuthorization from "../../../../Server/Utils/Workspace/WorkspaceActionAuthorization";
 import WorkspaceResourceUpdateAuthorization from "../../../../Server/Utils/Workspace/WorkspaceResourceUpdateAuthorization";
 import DiscordResponderAction from "../../../../Server/Utils/Workspace/Discord/Actions/ResponderAction";
@@ -161,7 +163,7 @@ export function testResponderActions(family: DiscordResponderTestFamily): void {
             note: "hello",
           }),
         ),
-      ).rejects.toThrow("permission");
+      ).rejects.toThrow("not found");
       expect(write).not.toHaveBeenCalled();
     });
 
@@ -179,8 +181,8 @@ export function testResponderActions(family: DiscordResponderTestFamily): void {
       );
       expect(write).toHaveBeenCalledWith({
         projectId,
-        userId,
         [family.noteId]: resourceId,
+        props: expect.objectContaining({ userId, tenantId: projectId }),
         note: text,
       });
     });
@@ -230,8 +232,8 @@ export function testResponderActions(family: DiscordResponderTestFamily): void {
         );
         expect(publicWrite).toHaveBeenCalledWith({
           projectId,
-          userId,
           [family.noteId]: resourceId,
+          props: expect.objectContaining({ userId, tenantId: projectId }),
           note: "Recovered",
         });
       } else {
@@ -258,7 +260,7 @@ export function testResponderActions(family: DiscordResponderTestFamily): void {
             stateId: targetId.toString(),
           }),
         ),
-      ).rejects.toThrow("permission");
+      ).rejects.toThrow("not found");
       expect(change).not.toHaveBeenCalled();
     });
 
@@ -327,18 +329,26 @@ export function testResponderActions(family: DiscordResponderTestFamily): void {
         jest
           .spyOn(WorkspaceResourceUpdateAuthorization, "assertCanUpdateAlert")
           .mockResolvedValue();
-        const incidentAck: jest.SpyInstance = jest
-          .spyOn(IncidentService, "acknowledgeIncident")
-          .mockResolvedValue(undefined as never);
-        const incidentResolve: jest.SpyInstance = jest
-          .spyOn(IncidentService, "resolveIncident")
-          .mockResolvedValue(undefined as never);
-        const alertAck: jest.SpyInstance = jest
-          .spyOn(AlertService, "acknowledgeAlert")
-          .mockResolvedValue();
-        const alertResolve: jest.SpyInstance = jest
-          .spyOn(AlertService, "resolveAlert")
-          .mockResolvedValue(undefined as never);
+        if (family.name === "Incident" || family.name === "Alert") {
+          const change: jest.SpyInstance = jest
+            .spyOn(
+              WorkspaceMemberActions,
+              action === "Acknowledge" ? "acknowledge" : "resolve",
+            )
+            .mockResolvedValue();
+          await family.actions.execute(request(`${action}${family.name}`));
+          expect(change).toHaveBeenCalledWith({
+            event: {
+              type:
+                family.name === "Incident"
+                  ? WorkspaceEventType.Incident
+                  : WorkspaceEventType.Alert,
+              id: resourceId,
+            },
+            props: expect.objectContaining({ userId, tenantId: projectId }),
+          });
+          return;
+        }
         const incidentEpisodeAck: jest.SpyInstance = jest
           .spyOn(IncidentEpisodeService, "acknowledgeEpisode")
           .mockResolvedValue();
@@ -355,8 +365,6 @@ export function testResponderActions(family: DiscordResponderTestFamily): void {
           string,
           Record<"Acknowledge" | "Resolve", jest.SpyInstance>
         > = {
-          Incident: { Acknowledge: incidentAck, Resolve: incidentResolve },
-          Alert: { Acknowledge: alertAck, Resolve: alertResolve },
           IncidentEpisode: {
             Acknowledge: incidentEpisodeAck,
             Resolve: incidentEpisodeResolve,
@@ -384,7 +392,7 @@ export function testResponderActions(family: DiscordResponderTestFamily): void {
             onCallPolicyId: targetId.toString(),
           }),
         ),
-      ).rejects.toThrow("permission");
+      ).rejects.toThrow("not found");
       expect(execute).not.toHaveBeenCalled();
     });
 

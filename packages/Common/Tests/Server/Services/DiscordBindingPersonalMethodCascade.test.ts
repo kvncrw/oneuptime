@@ -206,6 +206,7 @@ describe("DiscordBindingService personal-method cascade", () => {
       PROJECT_ID.toString(),
     );
     expect(fake.steps).toEqual([
+      "update UserOnCallLogTimeline",
       "delete UserNotificationRule",
       "delete UserDiscord",
       "update WorkspaceUserAuthToken",
@@ -263,6 +264,7 @@ describe("DiscordBindingService personal-method cascade", () => {
 
     expect(cascade).toHaveBeenCalledTimes(1);
     expect(fake.steps).toEqual([
+      "update UserOnCallLogTimeline",
       "delete UserNotificationRule",
       "delete UserDiscord",
       "raw update",

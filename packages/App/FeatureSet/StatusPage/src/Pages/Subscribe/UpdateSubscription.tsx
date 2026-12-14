@@ -266,6 +266,24 @@ const SubscribePage: FunctionComponent<SubscribePageProps> = (
     },
     {
       field: {
+        discordChannelName: true,
+      },
+      showEvenIfPermissionDoesNotExist: true,
+      title: t("subscribe.discord.channelName"),
+      hideColumnDescription: true,
+      fieldType: FormFieldSchemaType.Text,
+      required: (model: FormValues<StatusPageSubscriber>) => {
+        return model && Boolean(model.discordChannelName);
+      },
+      disabled: true,
+      placeholder: t("subscribe.discord.channelNamePlaceholder"),
+      isPlaceholderTranslated: true,
+      showIf: (model: FormValues<StatusPageSubscriber>) => {
+        return model && Boolean(model.discordChannelName);
+      },
+    },
+    {
+      field: {
         subscriberWebhook: true,
       },
       showEvenIfPermissionDoesNotExist: true,

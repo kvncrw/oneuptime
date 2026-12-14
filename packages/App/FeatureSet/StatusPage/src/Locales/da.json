@@ -316,6 +316,7 @@
       "channelSms": "Telefonnummer",
       "channelSlack": "Slack-workspace",
       "channelMicrosoftTeams": "Microsoft Teams-workspace",
+      "channelDiscord": "Discord",
       "channelWebhook": "Webhook",
       "channelWithColon": "{{channel}}:",
       "addedByTeamWarning": "Dette abonnement blev tilføjet af det team, der driver denne statusside. Hvis det er en delt adresse, f.eks. en mailingliste, stopper afmelding disse notifikationer for alle, der modtager dem, og teamet får besked.",

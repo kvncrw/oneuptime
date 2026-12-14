@@ -9513,12 +9513,6 @@ const RouteMap: Dictionary<Route> = {
     }`,
   ),
 
-  [PageMap.STATUS_PAGE_VIEW_DISCORD_SUBSCRIBERS]: new Route(
-    `/dashboard/${RouteParams.ProjectID}/status-pages/${
-      StatusPagesRoutePath[PageMap.STATUS_PAGE_VIEW_DISCORD_SUBSCRIBERS]
-    }`,
-  ),
-
   [PageMap.SECURITY_EVENTS_SETTINGS_RISK_SCORING]: new Route(
     `/dashboard/${RouteParams.ProjectID}/security-events/${
       SecurityEventsRoutePath[PageMap.SECURITY_EVENTS_SETTINGS_RISK_SCORING]

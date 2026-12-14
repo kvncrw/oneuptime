@@ -1,7 +1,16 @@
 services:
   valkey:
     image: redis:7-bookworm
-    command: [redis-server, --requirepass, "${VALKEY_PASSWORD}", --save, "", --appendonly, "no"]
+    command:
+      [
+        redis-server,
+        --requirepass,
+        "${VALKEY_PASSWORD}",
+        --save,
+        "",
+        --appendonly,
+        "no",
+      ]
     networks: [oneuptime]
     healthcheck:
       test: [CMD, redis-cli, -a, "${VALKEY_PASSWORD}", ping]
@@ -9,21 +18,21 @@ services:
       timeout: 3s
       retries: 20
   postgres:
-    extends: {file: base.yml, service: postgres}
+    extends: { file: base.yml, service: postgres }
     image: postgres:15-bookworm
     restart: "no"
   clickhouse:
-    extends: {file: base.yml, service: clickhouse}
+    extends: { file: base.yml, service: clickhouse }
     restart: "no"
   app:
-    extends: {file: base.yml, service: app}
+    extends: { file: base.yml, service: app }
     image: ${COMPOSE_PROJECT_NAME}-app:local
     pull_policy: never
     restart: "no"
     depends_on:
-      postgres: {condition: service_healthy}
-      valkey: {condition: service_healthy}
-      clickhouse: {condition: service_healthy}
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+      clickhouse: { condition: service_healthy }
   ingress:
     image: ${COMPOSE_PROJECT_NAME}-ingress:local
     pull_policy: never
@@ -50,6 +59,7 @@ services:
       HOST: oneuptime.test:7849
       HTTP_PROTOCOL: http
       BILLING_ENABLED: "false"
+      ONEUPTIME_SETUP_TOKEN: ${ONEUPTIME_SETUP_TOKEN}
       PLAYWRIGHT_HTML_REPORT: /evidence/html
       PLAYWRIGHT_JSON_OUTPUT_NAME: /evidence/results.json
       TMPDIR: /evidence/runtime-tmp

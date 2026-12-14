@@ -81,6 +81,7 @@ export type SubscriberContactColumn =
   | "subscriberPhone"
   | "slackWorkspaceName"
   | "microsoftTeamsWorkspaceName"
+  | "discordChannelName"
   | "subscriberWebhook";
 
 export interface SubscriberTextBulkAdd {
@@ -444,6 +445,85 @@ const LIST_CHANNELS: Record<
       subscriber.microsoftTeamsIncomingWebhookUrl = URL.fromString(entry.value);
       subscriber.microsoftTeamsWorkspaceName =
         entry.row?.["workspaceName"] || "";
+    },
+  },
+  [StatusPageSubscriberChannel.Discord]: {
+    channel: StatusPageSubscriberChannel.Discord,
+    copy: getSubscriberChannel(StatusPageSubscriberNotificationMethod.Discord),
+    method: StatusPageSubscriberNotificationMethod.Discord,
+    enabledColumn: "enableDiscordSubscribers",
+    contactColumn: "discordChannelName",
+    tableId: "table-discord-subscriber",
+    tableName: "Status Page > Discord Subscribers",
+    userPreferencesKey: "status-page-discord-subscribers-table",
+    savedFiltersTableId: "status-page-discord-subscribers-table",
+    cardTitle: "Discord Subscribers",
+    cardDescription:
+      "Discord channels that get this status page's updates. Visitors subscribe on the status page, or you can add them here.",
+    contactFields: [
+      {
+        field: {
+          discordChannelName: true,
+        },
+        stepId: "subscriber-info",
+        title: "Discord Channel Name",
+        description: "Name of the Discord channel for identification.",
+        fieldType: FormFieldSchemaType.Text,
+        required: true,
+        placeholder: "incident-updates",
+      },
+      {
+        field: {
+          discordIncomingWebhookUrl: true,
+        },
+        stepId: "subscriber-info",
+        title: "Discord Incoming Webhook URL",
+        description:
+          "Status page updates will be sent to this Discord channel.",
+        fieldType: FormFieldSchemaType.URL,
+        required: true,
+        placeholder: "https://discord.com/api/webhooks/...",
+        disableSpellCheck: true,
+      },
+    ],
+    contactColumnTitle: "Channel Name",
+    contactColumnType: FieldType.Text,
+    contactFilterTitle: "Discord Channel Name",
+    contactFilterType: FieldType.Text,
+    asksHowToAdd: false,
+    statusFieldOptions: { isEmail: false },
+    statusKind: SubscriberStatusKind.SubscribedOnly,
+    hasLanguage: true,
+    bulkAdd: {
+      input: SubscriberBulkAddInput.Csv,
+      columns: [
+        {
+          key: "channelName",
+          title: "Channel Name",
+          required: true,
+          description: "Name of the Discord channel for identification",
+        },
+        {
+          key: "webhookUrl",
+          title: "Incoming Webhook URL",
+          required: true,
+          description: "Discord incoming webhook URL",
+        },
+      ],
+      templateFileName: "discord-subscribers-template.csv",
+      valueColumn: "webhookUrl",
+      // Each row named in the result by its channel, as the list names it.
+      nameColumn: "channelName",
+    },
+    bulkAddTitle: "Add Discord Subscribers in Bulk",
+    bulkAddDescription:
+      "Upload a CSV file with Discord channel names and webhook URLs. Download the template to get started.",
+    writeBulkEntry: (
+      subscriber: StatusPageSubscriber,
+      entry: StatusPageBulkAddEntry,
+    ): void => {
+      subscriber.discordIncomingWebhookUrl = URL.fromString(entry.value);
+      subscriber.discordChannelName = entry.row?.["channelName"] || "";
     },
   },
   [StatusPageSubscriberChannel.Webhook]: {

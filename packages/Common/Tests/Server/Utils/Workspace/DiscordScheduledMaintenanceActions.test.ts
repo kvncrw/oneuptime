@@ -8,6 +8,8 @@ import ScheduledMaintenanceService from "../../../../Server/Services/ScheduledMa
 import ScheduledMaintenanceStateService from "../../../../Server/Services/ScheduledMaintenanceStateService";
 import ScheduledMaintenanceInternalNoteService from "../../../../Server/Services/ScheduledMaintenanceInternalNoteService";
 import ScheduledMaintenancePublicNoteService from "../../../../Server/Services/ScheduledMaintenancePublicNoteService";
+import WorkspaceMemberActions from "../../../../Server/Utils/Workspace/WorkspaceMemberActions";
+import { WorkspaceEventType } from "../../../../Server/Utils/Workspace/WorkspaceEventType";
 import WorkspaceActionAuthorization from "../../../../Server/Utils/Workspace/WorkspaceActionAuthorization";
 import { DiscordScheduledMaintenanceActionModule } from "../../../../Server/Utils/Workspace/Discord/Actions/ScheduledMaintenance";
 import {
@@ -81,11 +83,9 @@ beforeEach((): void => {
     .spyOn(ScheduledMaintenanceStateService, "findOneBy")
     .mockResolvedValue(new ScheduledMaintenanceState());
   jest
-    .spyOn(ScheduledMaintenanceService, "markScheduledMaintenanceAsOngoing")
-    .mockResolvedValue(new ScheduledMaintenance());
-  jest
-    .spyOn(ScheduledMaintenanceService, "markScheduledMaintenanceAsComplete")
-    .mockResolvedValue(new ScheduledMaintenance());
+    .spyOn(WorkspaceMemberActions, "markScheduledMaintenanceAsOngoing")
+    .mockResolvedValue();
+  jest.spyOn(WorkspaceMemberActions, "resolve").mockResolvedValue();
   jest
     .spyOn(ScheduledMaintenanceService, "changeScheduledMaintenanceState")
     .mockResolvedValue();
@@ -105,23 +105,21 @@ afterEach((): void => {
 describe("maintenance mutations", (): void => {
   test.each([
     ["MarkScheduledMaintenanceAsOngoing", "markScheduledMaintenanceAsOngoing"],
-    [
-      "MarkScheduledMaintenanceAsComplete",
-      "markScheduledMaintenanceAsComplete",
-    ],
+    ["MarkScheduledMaintenanceAsComplete", "resolve"],
   ] as const)(
     "%s records the actor",
     async (
       action: string,
-      method:
-        | "markScheduledMaintenanceAsOngoing"
-        | "markScheduledMaintenanceAsComplete",
+      method: "markScheduledMaintenanceAsOngoing" | "resolve",
     ): Promise<void> => {
       await invoke(DiscordScheduledMaintenanceActionModule, action);
-      expect(ScheduledMaintenanceService[method]).toHaveBeenCalledWith(
-        resourceId,
-        userId,
-      );
+      expect(WorkspaceMemberActions[method]).toHaveBeenCalledWith({
+        event: {
+          type: WorkspaceEventType.ScheduledMaintenance,
+          id: resourceId,
+        },
+        props,
+      });
     },
   );
   test("custom state preserves fresh actor props and notification behavior", async (): Promise<void> => {
@@ -171,7 +169,7 @@ describe("maintenance mutations", (): void => {
       expect(service.addNote).toHaveBeenCalledWith({
         projectId,
         scheduledMaintenanceId: resourceId,
-        userId,
+        props,
         note: "<@everyone> incident detail",
       });
       expect(other.addNote).not.toHaveBeenCalled();
@@ -211,9 +209,9 @@ describe("maintenance mutations", (): void => {
         DiscordScheduledMaintenanceActionModule,
         "MarkScheduledMaintenanceAsOngoing",
       ),
-    ).rejects.toThrow(NotAuthorizedException);
+    ).rejects.toThrow("not found");
     expect(
-      ScheduledMaintenanceService.markScheduledMaintenanceAsOngoing,
+      WorkspaceMemberActions.markScheduledMaintenanceAsOngoing,
     ).not.toHaveBeenCalled();
   });
   test("rejects a foreign or hidden custom state", async (): Promise<void> => {
@@ -226,7 +224,7 @@ describe("maintenance mutations", (): void => {
         "SubmitChangeScheduledMaintenanceState",
         { stateId: stateId.toString() },
       ),
-    ).rejects.toThrow(NotAuthorizedException);
+    ).rejects.toThrow("not found");
     expect(
       ScheduledMaintenanceService.changeScheduledMaintenanceState,
     ).not.toHaveBeenCalled();
@@ -253,9 +251,7 @@ describe("maintenance mutations", (): void => {
         "MarkScheduledMaintenanceAsComplete",
       ),
     ).rejects.toThrow("Membership removed");
-    expect(
-      ScheduledMaintenanceService.markScheduledMaintenanceAsComplete,
-    ).not.toHaveBeenCalled();
+    expect(WorkspaceMemberActions.resolve).not.toHaveBeenCalled();
   });
   test("read-only permission cannot create a timeline", async (): Promise<void> => {
     jest
@@ -276,9 +272,7 @@ describe("maintenance mutations", (): void => {
         "MarkScheduledMaintenanceAsComplete",
       ),
     ).rejects.toThrow(NotAuthorizedException);
-    expect(
-      ScheduledMaintenanceService.markScheduledMaintenanceAsComplete,
-    ).not.toHaveBeenCalled();
+    expect(WorkspaceMemberActions.resolve).not.toHaveBeenCalled();
   });
 });
 

@@ -316,6 +316,7 @@
       "channelSms": "전화번호",
       "channelSlack": "Slack 워크스페이스",
       "channelMicrosoftTeams": "Microsoft Teams 워크스페이스",
+      "channelDiscord": "Discord",
       "channelWebhook": "웹훅",
       "channelWithColon": "{{channel}}:",
       "addedByTeamWarning": "이 구독은 이 상태 페이지를 운영하는 팀이 추가했습니다. 메일링 리스트와 같은 공유 주소라면 구독을 취소할 때 이 알림을 받는 모든 사람에게 알림이 중단되며, 팀에도 이 사실이 알려집니다.",

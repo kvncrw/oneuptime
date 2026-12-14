@@ -735,6 +735,9 @@ describe("user settings > notification settings", () => {
         .spyOn(ModelAPI, "updateById")
         .mockResolvedValue({} as any);
 
+      ConnectedWorkspaces.setFetcher(async () => {
+        return [WorkspaceType.Discord];
+      });
       renderPage();
       const row: HTMLElement = await findEventRow("Incident note posted");
 
@@ -743,7 +746,7 @@ describe("user settings > notification settings", () => {
       }
 
       const discordSwitch: HTMLElement = within(row).getByRole("switch", {
-        name: /^Discord:/,
+        name: /^Discord for /,
       });
       expect(discordSwitch).toHaveAttribute("aria-checked", "false");
       fireEvent.click(discordSwitch);
@@ -968,7 +971,7 @@ describe("user settings > notification settings", () => {
       renderPage();
       const row: HTMLElement = await findEventRow("Incident created");
 
-      expect(within(row).getAllByRole("switch")).toHaveLength(10);
+      expect(within(row).getAllByRole("switch")).toHaveLength(11);
       expect(
         within(row).getByRole("switch", { name: /^Mattermost for / }),
       ).toBeInTheDocument();

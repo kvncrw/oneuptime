@@ -67,6 +67,7 @@ const CHANNEL_NAMES: Record<StatusPageSubscriberUnsubscribeChannel, string> = {
   [StatusPageSubscriberUnsubscribeChannel.Slack]: "Slack subscriber",
   [StatusPageSubscriberUnsubscribeChannel.MicrosoftTeams]:
     "Microsoft Teams subscriber",
+  [StatusPageSubscriberUnsubscribeChannel.Discord]: "Discord subscriber",
   [StatusPageSubscriberUnsubscribeChannel.Webhook]: "webhook subscriber",
 };
 
