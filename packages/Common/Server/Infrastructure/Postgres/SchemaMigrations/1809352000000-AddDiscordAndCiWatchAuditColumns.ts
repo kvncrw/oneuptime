@@ -3,7 +3,7 @@ import { MigrationInterface, QueryRunner } from "typeorm";
 export class AddDiscordAndCiWatchAuditColumns1809352000000
   implements MigrationInterface
 {
-  name = "AddDiscordAndCiWatchAuditColumns1809352000000";
+  public name: string = "AddDiscordAndCiWatchAuditColumns1809352000000";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(

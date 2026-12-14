@@ -60,6 +60,10 @@ for (const name of [
   "Clickhouse/config.d/cluster.xml",
   "Clickhouse/users.d/distributed-insert-tuning.xml",
   "Clickhouse/config.d/system-log-ttl.xml",
+  "Clickhouse/config.d/logger.xml",
+  "Clickhouse/config.d/memory-and-concurrency.xml",
+  "Clickhouse/config.d/trusted-ca.xml",
+  "certs/README.md",
 ]) {
   fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
   write(name, source(name));
@@ -87,6 +91,7 @@ if (!fs.existsSync(secretsFile)) {
     CLICKHOUSE_HOST: "clickhouse",
     CLICKHOUSE_DATABASE: "discord_e2e",
     DISABLE_TELEMETRY_FOR_APP: "true",
+    ONEUPTIME_SETUP_TOKEN: crypto.randomBytes(32).toString("hex"),
     ENABLE_PROFILING_FOR_APP: "false",
     OPENTELEMETRY_EXPORTER_OTLP_ENDPOINT: "",
     OPENTELEMETRY_EXPORTER_OTLP_HEADERS: "",

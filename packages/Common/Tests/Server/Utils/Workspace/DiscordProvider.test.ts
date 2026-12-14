@@ -15,6 +15,9 @@ jest.mock(
   },
 );
 jest.mock("../../../../Server/Utils/Workspace/Discord/DiscordClient");
+jest.mock("../../../../Server/Services/DiscordResourceThreadService", () => {
+  return { __esModule: true, default: { markArchived: jest.fn() } };
+});
 const guild: string = "111111111111111111";
 const parent: string = "222222222222222222";
 const thread: string = "333333333333333333";
@@ -101,7 +104,7 @@ describe("Discord provider simulated lifecycle contract", () => {
     expect(
       (DiscordClient.request as jest.Mock).mock.calls.some(
         (call: Array<{ method: HTTPMethod }>) => {
-          return request!.method === HTTPMethod.DELETE;
+          return call[0]?.method === HTTPMethod.DELETE;
         },
       ),
     ).toBe(false);

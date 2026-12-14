@@ -139,6 +139,22 @@ describe("UserDiscordService", () => {
   let loggerError: jest.SpyInstance;
 
   beforeEach(() => {
+    jest
+      .spyOn(
+        UserDiscordService as unknown as {
+          executeTransaction: (
+            action: (manager: EntityManager) => Promise<unknown>,
+          ) => Promise<unknown>;
+        },
+        "executeTransaction",
+      )
+      .mockImplementation(
+        async (
+          action: (manager: EntityManager) => Promise<unknown>,
+        ): Promise<unknown> => {
+          return await action(fakeManager({}).manager);
+        },
+      );
     loggerError = jest.spyOn(logger, "error").mockImplementation((): void => {
       return undefined;
     });
@@ -482,7 +498,17 @@ describe("UserDiscordService", () => {
         data.userId = USER_ID;
         return UserDiscordService.create({
           data,
-          props: { userId: USER_ID, tenantId: PROJECT_ID },
+          props: {
+            userId: USER_ID,
+            tenantId: PROJECT_ID,
+            userTenantAccessPermission: {
+              [PROJECT_ID.toString()]: {
+                projectId: PROJECT_ID,
+                permissions: [],
+                _type: "UserTenantAccessPermission",
+              },
+            },
+          },
         });
       };
 

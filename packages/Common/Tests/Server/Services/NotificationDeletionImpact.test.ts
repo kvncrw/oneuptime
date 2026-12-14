@@ -1,3 +1,4 @@
+import UserDiscord from "../../../Models/DatabaseModels/UserDiscord";
 import AlertSeverityService from "../../../Server/Services/AlertSeverityService";
 import IncidentSeverityService from "../../../Server/Services/IncidentSeverityService";
 import OnCallDutyPolicyEscalationRuleTeamService from "../../../Server/Services/OnCallDutyPolicyEscalationRuleTeamService";
@@ -584,6 +585,10 @@ beforeEach(() => {
   mattermostFindOneBy = jest
     .spyOn(UserMattermostService, "findOneBy")
     .mockResolvedValue(mattermostRow as never);
+  const discordRow: UserDiscord = new UserDiscord();
+  discordRow.id = SMS_METHOD_ID;
+  discordRow.userId = USER_ID;
+  discordRow.isVerified = true;
   discordFindOneBy = jest
     .spyOn(UserDiscordService, "findOneBy")
     .mockResolvedValue(discordRow as never);

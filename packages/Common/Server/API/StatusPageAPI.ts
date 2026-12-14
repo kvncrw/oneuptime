@@ -4598,6 +4598,12 @@ export default class StatusPageAPI extends BaseAPI<
      * looked up: whether or not a subscription matches, so a refusal says
      * nothing about who is subscribed.
      */
+    const discordChannelName: string | undefined = req.body.data[
+      "discordChannelName"
+    ]
+      ? (req.body.data["discordChannelName"] as string)
+      : undefined;
+
     let contact: PublicMessageContact;
 
     if (email) {
@@ -4616,6 +4622,12 @@ export default class StatusPageAPI extends BaseAPI<
         statusPageId,
         microsoftTeamsWorkspaceName,
       );
+    } else if (discordChannelName) {
+      contact = PublicMessageRateLimit.forWorkspace(
+        PublicMessageChannel.Discord,
+        statusPageId,
+        discordChannelName,
+      );
     } else {
       contact = PublicMessageRateLimit.forWebhook(
         PublicMessageChannel.Webhook,
@@ -4628,12 +4640,6 @@ export default class StatusPageAPI extends BaseAPI<
       kind: PublicMessageKind.StatusPageManageLink,
       contacts: [contact],
     });
-
-    const discordChannelName: string | undefined = req.body.data[
-      "discordChannelName"
-    ]
-      ? (req.body.data["discordChannelName"] as string)
-      : undefined;
 
     /*
      * Each lookup selects only the contact for its own channel, so a link can
@@ -4690,7 +4696,7 @@ export default class StatusPageAPI extends BaseAPI<
         // The language each is written to in (SubscriberLanguage).
         language: true,
       };
-    } else if (microsoftTeamsWorkspaceName) {
+    } else if (subscriberWebhookUrl) {
       lookupQuery = {
         subscriberWebhook: subscriberWebhookUrl!,
       };
@@ -4709,7 +4715,12 @@ export default class StatusPageAPI extends BaseAPI<
        * of the matching subscriber, like the Slack and Teams labels.
        */
       lookupQuery = { discordChannelName: discordChannelName! };
-      lookupSelect = { _id: true, discordIncomingWebhookUrl: true };
+      lookupSelect = {
+        _id: true,
+        discordIncomingWebhookUrl: true,
+        unsubscribeToken: true,
+        language: true,
+      };
     }
 
     logger.debug(
@@ -5794,6 +5805,15 @@ export default class StatusPageAPI extends BaseAPI<
         PublicMessageRateLimit.forWebhook(
           PublicMessageChannel.MicrosoftTeams,
           subscriber.microsoftTeamsIncomingWebhookUrl,
+        ),
+      );
+    }
+
+    if (subscriber.discordIncomingWebhookUrl) {
+      contacts.push(
+        PublicMessageRateLimit.forWebhook(
+          PublicMessageChannel.Discord,
+          subscriber.discordIncomingWebhookUrl,
         ),
       );
     }

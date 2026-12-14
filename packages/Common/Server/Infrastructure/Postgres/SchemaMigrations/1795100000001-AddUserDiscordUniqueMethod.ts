@@ -3,7 +3,7 @@ import { MigrationInterface, QueryRunner } from "typeorm";
 export class AddUserDiscordUniqueMethod1795100000001
   implements MigrationInterface
 {
-  name = "AddUserDiscordUniqueMethod1795100000001";
+  public name: string = "AddUserDiscordUniqueMethod1795100000001";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(

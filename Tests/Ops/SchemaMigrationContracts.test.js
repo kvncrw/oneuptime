@@ -199,9 +199,23 @@ describe("the migrations", () => {
     ).toBe(true);
   });
 
+  // The release port preserves these names so existing databases skip fork DDL.
+  const forkMigrations = new Set([
+    "1795100000000-AddUserDiscord.ts",
+    "1795100000001-AddUserDiscordUniqueMethod.ts",
+    "1795200000000-AddDiscordResourceThread.ts",
+    "1795200000001-AddDiscordResourceThreadRetiredThreadIds.ts",
+    "1795300000000-AddDiscordStatusPageSubscribers.ts",
+    "1795400000000-AddDiscordInteractionReceipt.ts",
+    "1795500000000-AddCiWatch.ts",
+  ]);
+
   test("numbered up to the rule's are the ones there were when it came in", () => {
     const before = files.filter((file) => {
-      return migrationNumberOf(file) <= NEWEST_MIGRATION_BEFORE_THE_RULE;
+      return (
+        migrationNumberOf(file) <= NEWEST_MIGRATION_BEFORE_THE_RULE &&
+        !forkMigrations.has(file)
+      );
     });
 
     expect({

@@ -142,8 +142,6 @@ let microsoftTeamsFindOneBy: jest.SpyInstance;
 let microsoftTeamsDelete: jest.SpyInstance;
 let mattermostFindOneBy: jest.SpyInstance;
 let mattermostDelete: jest.SpyInstance;
-let discordFindOneBy: jest.SpyInstance;
-let discordDelete: jest.SpyInstance;
 let deletionImpact: jest.SpyInstance;
 
 function props(): DatabaseCommonInteractionProps {
@@ -235,6 +233,16 @@ function buildMicrosoftTeamsRow(): UserMicrosoftTeams {
   row.projectId = projectId;
   row.userId = targetUserId;
   row.microsoftTeamsUserName = RAW_TEAMS_USERNAME;
+  row.isVerified = true;
+  return row;
+}
+
+function buildDiscordRow(): UserDiscord {
+  const row: UserDiscord = new UserDiscord();
+  row._id = ObjectID.generate().toString();
+  row.projectId = projectId;
+  row.userId = targetUserId;
+  row.discordUserName = RAW_DISCORD_USERNAME;
   row.isVerified = true;
   return row;
 }
@@ -390,7 +398,7 @@ beforeEach(() => {
   mattermostFindOneBy = jest
     .spyOn(UserMattermostService, "findOneBy")
     .mockResolvedValue(buildMattermostRow() as never);
-  discordFindOneBy = jest
+  jest
     .spyOn(UserDiscordService, "findOneBy")
     .mockResolvedValue(buildDiscordRow() as never);
   jest.spyOn(UserWebhookService, "findOneBy").mockResolvedValue(null as never);

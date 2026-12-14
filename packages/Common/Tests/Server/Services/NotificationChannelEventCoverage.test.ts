@@ -163,8 +163,6 @@ const TEAMS_USER_ID: string = "aad-object-0123";
 const TEAMS_USER_NAME: string = "Alice Example";
 const MATTERMOST_USER_ID: string = "abcdefghijklmnopqrstuvwxyz";
 const MATTERMOST_USER_NAME: string = "alice";
-const DISCORD_USER_ID: string = "123456789012345678";
-const DISCORD_USER_NAME: string = "alice";
 const WORKSPACE_BLOCKS: Array<Record<string, unknown>> = [
   { _type: "WorkspacePayloadMarkdown", text: "**workspace body**" },
 ];

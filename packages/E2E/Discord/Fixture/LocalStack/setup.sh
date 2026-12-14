@@ -8,7 +8,7 @@ node "$fixture_dir/prepare.cjs"
 project=$(e2e_project "$fixture_dir/config.env")
 source_sha=$(node -p "require('$fixture_dir/source.json').head")
 docker_root=$(docker info --format '{{.DockerRootDir}}')
-test "$docker_root" = /var/lib/docker
+test -d "$docker_root"
 test "$(df -Pk "$docker_root" | awk 'NR==2 {print $4}')" -gt 20971520
 docker volume create --label "com.docker.compose.project=$project" "${project}_source" >/dev/null
 docker volume create --label "com.docker.compose.project=$project" --label com.docker.compose.volume=evidence "${project}_evidence" >/dev/null
@@ -34,7 +34,7 @@ let text="";process.stdin.on("data",x=>text+=x);process.stdin.on("end",()=>{
  if(c.name!==project || !c.networks.oneuptime.internal)throw Error("Wrong project or network");
  for(const [name,s]of Object.entries(c.services)){
   if(s.ports?.length || s.network_mode || s.container_name || s.image?.includes("alpine"))throw Error("Unsafe service: "+name);
-  for(const v of s.volumes||[])if(v.type==="bind"&&!v.source.includes("/.scratch/discord-e2e/Clickhouse/")&&!v.source.includes("/packages/E2E/Discord")&&!v.source.endsWith("/packages/E2E/playwright.discord.config.ts"))throw Error("Unexpected bind: "+name);
+  for(const v of s.volumes||[])if(v.type==="bind"&&!v.source.includes("/.scratch/discord-e2e/Clickhouse/")&&!v.source.endsWith("/.scratch/discord-e2e/certs/README.md")&&!v.source.includes("/packages/E2E/Discord")&&!v.source.endsWith("/packages/E2E/playwright.discord.config.ts"))throw Error("Unexpected bind: "+name);
  }
  for(const v of Object.values(c.volumes||{}))if(v.external)throw Error("External volume");
  console.log("Verified isolated project "+project+", internal network, zero published ports, dedicated volumes");

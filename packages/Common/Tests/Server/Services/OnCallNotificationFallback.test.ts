@@ -1,3 +1,4 @@
+import UserDiscordService from "../../../Server/Services/UserDiscordService";
 import OnCallDutyPolicyExecutionLogTimelineService from "../../../Server/Services/OnCallDutyPolicyExecutionLogTimelineService";
 import OnCallNotificationAlertingService from "../../../Server/Services/OnCallNotificationAlertingService";
 import ProjectService from "../../../Server/Services/ProjectService";
@@ -223,6 +224,20 @@ function makeVerifiedMicrosoftTeams(): Record<string, unknown> {
   };
 }
 
+const DISCORD_METHOD_ID: ObjectID = new ObjectID(
+  "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1",
+);
+
+function makeVerifiedDiscord(): Record<string, unknown> {
+  return {
+    id: DISCORD_METHOD_ID,
+    _id: DISCORD_METHOD_ID.toString(),
+    discordUserId: "123456789012345678",
+    discordUserName: "responder",
+    isVerified: true,
+  };
+}
+
 function makeVerifiedMattermost(): Record<string, unknown> {
   return {
     id: MATTERMOST_METHOD_ID,
@@ -419,6 +434,9 @@ describe("UserNotificationRuleService.executeFallbackNotification", () => {
     microsoftTeamsFindSpy = jest
       .spyOn(UserMicrosoftTeamsService, "findOneBy")
       .mockResolvedValue(null as never);
+    discordFindSpy = jest
+      .spyOn(UserDiscordService, "findOneBy")
+      .mockResolvedValue(null);
     mattermostFindSpy = jest
       .spyOn(UserMattermostService, "findOneBy")
       .mockResolvedValue(null as never);

@@ -199,6 +199,7 @@ export enum PublicMessageChannel {
   TextMessage = "text-message",
   Slack = "slack",
   MicrosoftTeams = "microsoft-teams",
+  Discord = "discord",
   Webhook = "webhook",
 }
 
@@ -602,6 +603,7 @@ const CONTACT_NAMES: Record<PublicMessageChannel, string> = {
   [PublicMessageChannel.TextMessage]: "this phone number",
   [PublicMessageChannel.Slack]: "this Slack channel",
   [PublicMessageChannel.MicrosoftTeams]: "this Microsoft Teams channel",
+  [PublicMessageChannel.Discord]: "this Discord channel",
   [PublicMessageChannel.Webhook]: "this webhook",
 };
 
@@ -865,6 +867,7 @@ export default class PublicMessageRateLimit {
     channel:
       | PublicMessageChannel.Slack
       | PublicMessageChannel.MicrosoftTeams
+      | PublicMessageChannel.Discord
       | PublicMessageChannel.Webhook,
     url: URL | string,
   ): PublicMessageContact {
@@ -878,7 +881,10 @@ export default class PublicMessageRateLimit {
    * theirs "Engineering" - so it is counted per page.
    */
   public static forWorkspace(
-    channel: PublicMessageChannel.Slack | PublicMessageChannel.MicrosoftTeams,
+    channel:
+      | PublicMessageChannel.Slack
+      | PublicMessageChannel.MicrosoftTeams
+      | PublicMessageChannel.Discord,
     statusPageId: ObjectID | string,
     workspaceName: string,
   ): PublicMessageContact {

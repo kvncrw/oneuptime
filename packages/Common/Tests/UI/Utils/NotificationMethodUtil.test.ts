@@ -1,3 +1,4 @@
+import UserDiscord from "../../../Models/DatabaseModels/UserDiscord";
 import { describe, expect, test } from "@jest/globals";
 import NotificationMethodUtil, {
   ColumnValueReader,
@@ -123,6 +124,18 @@ function microsoftTeams(
   }
   if (userId !== undefined) {
     model.microsoftTeamsUserId = userId;
+  }
+  return model;
+}
+
+function discord(id: string, userName?: string, userId?: string): UserDiscord {
+  const model: UserDiscord = new UserDiscord();
+  model.id = new ObjectID(id);
+  if (userName !== undefined) {
+    model.discordUserName = userName;
+  }
+  if (userId !== undefined) {
+    model.discordUserId = userId;
   }
   return model;
 }
@@ -484,7 +497,13 @@ describe("NotificationMethodUtil.getDisplayItems", () => {
         reader({ userDiscord: { discordUserName: "alice.discord" } }),
       );
 
-    expect(items).toEqual([{ title: "Discord", value: "alice.discord" }]);
+    expect(items).toEqual([
+      {
+        method: OnCallPageChannel.Discord,
+        title: "Discord",
+        value: "alice.discord",
+      },
+    ]);
   });
 
   test("never renders the Discord user id, even when the relation carries it", () => {

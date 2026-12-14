@@ -150,7 +150,6 @@ const SMS_A: ObjectID = new ObjectID("user-sms-a");
 const PUSH_A: ObjectID = new ObjectID("user-push-a");
 const PUSH_B: ObjectID = new ObjectID("user-push-b");
 const SMS_C: ObjectID = new ObjectID("user-sms-c");
-const DISCORD_A: ObjectID = new ObjectID("user-discord-a");
 
 // The severities that existed when the responder configured their rules...
 const SEV_1: ObjectID = new ObjectID("incident-severity-1");
