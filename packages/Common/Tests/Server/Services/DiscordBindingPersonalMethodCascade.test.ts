@@ -7,7 +7,6 @@ import WorkspaceUserAuthToken from "../../../Models/DatabaseModels/WorkspaceUser
 import BadDataException from "../../../Types/Exception/BadDataException";
 import ObjectID from "../../../Types/ObjectID";
 import WorkspaceType from "../../../Types/Workspace/WorkspaceType";
-import { WorkspaceOAuthStateRecord } from "../../../Server/Utils/Workspace/WorkspaceOAuthState";
 import { describe, expect, test, beforeEach, afterEach } from "@jest/globals";
 import { EntityManager } from "typeorm";
 
@@ -133,9 +132,7 @@ function projectRow(): Partial<WorkspaceProjectAuthToken> {
   } as unknown as Partial<WorkspaceProjectAuthToken>;
 }
 
-function userRow(
-  overrides: Partial<WorkspaceUserAuthToken> = {},
-): Partial<WorkspaceUserAuthToken> {
+function userRow(): Partial<WorkspaceUserAuthToken> {
   return {
     _id: USER_ROW_ID,
     projectId: PROJECT_ID,
@@ -143,7 +140,6 @@ function userRow(
     workspaceType: WorkspaceType.Discord,
     workspaceUserId: DISCORD_USER_ID,
     version: 2,
-    ...overrides,
   } as unknown as Partial<WorkspaceUserAuthToken>;
 }
 
@@ -171,7 +167,7 @@ async function linkAs(
       userId: USER_ID,
       workspaceProjectId: GUILD_ID,
       bindingSnapshot: fingerprintOf(rows),
-    } as unknown as WorkspaceOAuthStateRecord,
+    },
     identity: { id: discordUserId, username: "discord-e2e-user" },
   });
 }
@@ -214,9 +210,11 @@ describe("DiscordBindingService personal-method cascade", () => {
   });
 
   test("a user link row with no user id refuses instead of clearing the project", async () => {
+    const user: Partial<WorkspaceUserAuthToken> = userRow();
+    delete user.userId;
     const fake: Recorder = recorder({
       project: projectRow(),
-      user: userRow({ userId: undefined }),
+      user,
     });
     useManager(fake);
 

@@ -527,10 +527,7 @@ test.describe("Discord status page subscribers", () => {
   }: {
     browser: Browser;
   }) => {
-    /*
-     * The closing negative check idles two worker cycles (150s), so this test
-     * needs a larger budget than the 90s config default.
-     */
+    // The last assertion waits for the next subscriber notification job.
     test.setTimeout(300000);
     const anonymousContext: BrowserContext = await browser.newContext();
     const anonPage: Page = await anonymousContext.newPage();
@@ -577,17 +574,12 @@ test.describe("Discord status page subscribers", () => {
       },
     });
 
-    /*
-     * The worker marks even the no-subscriber path Success
-     * (SendNotificationToSubscribers.ts:817-818), so waiting for the persisted
-     * status proves this incident's job ran to completion; a bare idle wait
-     * would also pass with a dead worker. 180s > two worker cycles.
-     */
+    // The persisted status confirms the worker ran and found no recipient.
     await pollIncidentNotificationStatus({
       page,
       projectId,
       incidentId: toId(incident["_id"]),
-      status: "Success",
+      status: "Skipped",
     });
     expect(
       (await deliveriesFor(WEBHOOK_ID)).length,
