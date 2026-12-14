@@ -410,6 +410,12 @@ const server = https.createServer(
           flags: body.flags || 0,
           webhook_id: webhookRoute[1],
           webhook_kind: destination?.kind || "interaction",
+          ...(legacyInteraction
+            ? {
+                interaction_token: webhookRoute[2],
+                edited_original: route.endsWith("/messages/@original"),
+              }
+            : {}),
           timestamp: new Date().toISOString(),
         };
         postedMessages.push(message);
