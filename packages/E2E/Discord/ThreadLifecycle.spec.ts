@@ -1122,11 +1122,14 @@ test("same thread name in two projects never cross-delivers", async (): Promise<
   ).toBeTruthy();
   expect(rowsB[0]!.threadId).not.toBe(rowA.threadId);
   const state: ProviderState = await fixture("state");
-  expect(
-    state.createdThreads.map((t: FixtureThread): string => {
-      return t.name;
-    }),
-  ).toEqual([state.createdThreads[0]!.name, state.createdThreads[0]!.name]);
+  // A queued notification for a filler incident can run after rule creation.
+  const sameNameThreads: Array<FixtureThread> = state.createdThreads.filter(
+    (thread: FixtureThread): boolean => {
+      return thread.id === rowA.threadId || thread.id === rowsB[0]!.threadId;
+    },
+  );
+  expect(sameNameThreads).toHaveLength(2);
+  expect(sameNameThreads[0]!.name).toBe(sameNameThreads[1]!.name);
   /*
    * A post count is not a stable baseline here: waitForThreadPosts counts
    * thread creates, and each incident's own creation, state and owner posts
