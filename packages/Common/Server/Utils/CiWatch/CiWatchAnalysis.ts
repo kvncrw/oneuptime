@@ -60,7 +60,7 @@ export default class CiWatchAnalysis {
     let budget: AutonomousBudgetStatus;
 
     try {
-      budget = await AIService.getAutonomousDailyBudgetStatus(input.projectId);
+      budget = await AIService.getCiWatchDailyBudgetStatus(input.projectId);
     } catch (error) {
       logger.error(`CI watch: could not read the AI budget: ${error}`);
       return {

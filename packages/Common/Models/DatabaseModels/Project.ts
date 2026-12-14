@@ -5110,7 +5110,7 @@ export default class Project extends TenantModel {
     type: TableColumnType.Number,
     title: "Daily Autonomous AI Token Limit",
     description:
-      "Legacy setting, no longer enforced: autonomous AI work that is not associated with an incident or alert has no daily token limit. Use the Daily Incident AI Token Limit and Daily Alert AI Token Limit instead.",
+      "Daily project-wide autonomous AI token limit for CI Watch. Incident and alert investigations use their own daily token limits.",
     example: 500000,
   })
   @Column({

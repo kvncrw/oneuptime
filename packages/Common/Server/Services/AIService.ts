@@ -1515,6 +1515,45 @@ export class Service extends BaseService {
     };
   }
 
+  // CI Watch keeps the project-wide autonomous limit used before subject lanes.
+  @CaptureSpan()
+  public async getCiWatchDailyBudgetStatus(
+    projectId: ObjectID,
+  ): Promise<AutonomousBudgetStatus> {
+    const project: Project | null = await ProjectService.findOneById({
+      id: projectId,
+      select: { aiDailyAutonomousTokenLimit: true },
+      props: { isRoot: true },
+    });
+    const limitInTokens: number | null =
+      project?.aiDailyAutonomousTokenLimit ?? null;
+
+    if (limitInTokens === null) {
+      return { exhausted: false, limitInTokens, usedTokensToday: 0 };
+    }
+
+    if (limitInTokens <= 0) {
+      return { exhausted: true, limitInTokens, usedTokensToday: 0 };
+    }
+
+    const usedTokensToday: number = await LlmLogService.getTotalTokensUsedSince(
+      {
+        projectId,
+        since: OneUptimeDate.getStartOfDay(
+          OneUptimeDate.getCurrentDate(),
+          "UTC",
+        ),
+        features: AUTONOMOUS_AI_FEATURES,
+      },
+    );
+
+    return {
+      exhausted: usedTokensToday >= limitInTokens,
+      limitInTokens,
+      usedTokensToday,
+    };
+  }
+
   /*
    * G4 daily budget: has this project consumed the selected subject lane's
    * daily autonomous-token allowance (UTC day)? Counts only that lane's

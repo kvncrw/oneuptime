@@ -505,7 +505,7 @@ export default class CiWatchActions {
 
     try {
       const budget: AutonomousBudgetStatus =
-        await AIService.getAutonomousDailyBudgetStatus(projectId);
+        await AIService.getCiWatchDailyBudgetStatus(projectId);
 
       if (budget.exhausted) {
         return "the project's daily autonomous AI budget is exhausted.";

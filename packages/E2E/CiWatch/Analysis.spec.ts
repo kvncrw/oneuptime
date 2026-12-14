@@ -232,9 +232,10 @@ test("FM13 daily autonomous budget exhausted: the alert posts with no analysis a
   const before: number = await llmCalls();
   const workflow: WorkflowRef = uniqueWorkflow("fm13 budget");
   const { event, message } = await alertedWithStatus(workflow, "fm13-budget");
-  expect([analysisStatuses.disabled, analysisStatuses.failed]).toContain(
-    String(event["analysisStatus"]),
-  );
+  expect(
+    event["analysisStatus"],
+    "the legacy budget still pauses CI Watch",
+  ).toBe(analysisStatuses.disabled);
   expect(messageText(message)).toMatch(/No analysis/i);
   expect(await llmCalls(), "no model call once the budget is exhausted").toBe(
     before,
